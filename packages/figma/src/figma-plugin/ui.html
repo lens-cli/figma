@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"></head>
+<body>
+<div id="log" style="font-family:monospace;font-size:11px;padding:8px;color:#ccc;background:#1e1e1e;height:100%;overflow:auto;"></div>
+<script>
+function log(msg) {
+  var el = document.getElementById('log');
+  el.innerHTML += msg + '<br>';
+  el.scrollTop = el.scrollHeight;
+  console.log('[Lens Bridge]', msg);
+}
+// Lens CLI Bridge — WebSocket ↔ Plugin message relay
+// Connects to lens figma plugin-server and forwards RPC commands
+(function() {
+  var WS_PORT = 18412;
+  var WS_URL = "ws://127.0.0.1:" + WS_PORT;
+  var RECONNECT_DELAY = 2000;
+  var MAX_RECONNECT_DELAY = 30000;
+
+  var ws = null;
+  var reconnectDelay = RECONNECT_DELAY;
+
+  log('Lens Bridge UI loaded. Connecting to ' + WS_URL + '...');
+
+  function connect() {
+    log('Attempting WebSocket connection...');
+    try {
+      ws = new WebSocket(WS_URL);
+    } catch (e) {
+      log('WebSocket error: ' + e.message);
+      scheduleReconnect();
+      return;
+    }
+
+    ws.onopen = function() {
+      log('Connected! Sending PLUGIN_CONNECTED...');
+      reconnectDelay = RECONNECT_DELAY;
+      ws.send(JSON.stringify({ type: "PLUGIN_CONNECTED", version: 7 }));
+    };
+
+    ws.onmessage = function(event) {
+      var msg;
+      try { msg = JSON.parse(event.data); } catch (e) { return; }
+
+      if (msg.type === "RPC_REQUEST") {
+        // CLI → UI → plugin sandbox (code.js)
+        parent.postMessage({ pluginMessage: {
+          type: "RPC_REQUEST",
+          id: msg.id,
+          command: msg.command,
+          args: msg.args
+        } }, "*");
+        return;
+      }
+
+      if (msg.type === "PING") {
+        ws.send(JSON.stringify({ type: "PONG" }));
+      }
+    };
+
+    ws.onclose = function(e) {
+      log('WebSocket closed: code=' + e.code + ' reason=' + e.reason);
+      ws = null;
+      scheduleReconnect();
+    };
+
+    ws.onerror = function(e) {
+      log('WebSocket error event');
+    };
+  }
+
+  function scheduleReconnect() {
+    setTimeout(connect, reconnectDelay);
+    reconnectDelay = Math.min(reconnectDelay * 2, MAX_RECONNECT_DELAY);
+  }
+
+  // Messages FROM plugin sandbox (code.js) → send to CLI over WebSocket
+  window.onmessage = function(event) {
+    var msg = event.data && event.data.pluginMessage;
+    if (!msg || typeof msg !== "object") return;
+
+    if (msg.type === "RPC_RESPONSE") {
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify({
+          type: "RPC_RESPONSE",
+          id: msg.id,
+          result: msg.result,
+          error: msg.error
+        }));
+      }
+      return;
+    }
+
+    if (msg.type === "DELEGATE") {
+      // code.js needs us to make a fetch() call (comments, versions)
+      handleDelegatedFetch(msg.id, msg.command, msg.args);
+      return;
+    }
+  };
+
+  // Handle fetch requests delegated from plugin sandbox
+  function handleDelegatedFetch(delegationId, command, args) {
+    var fileKey = args.fileKey;
+
+    var promise;
+    switch (command) {
+      case "comments.list":
+        promise = fetch("https://www.figma.com/api/file/" + fileKey + "/comments", { credentials: "include" })
+          .then(function(r) { return r.json(); })
+          .then(function(data) {
+            return (data.meta || []).map(function(c) {
+              return { id: c.id, user: c.user && c.user.handle, message: c.message, created: c.created_at, resolved: c.resolved_at };
+            });
+          });
+        break;
+
+      case "comments.add":
+        promise = fetch("https://www.figma.com/api/file/" + fileKey + "/comments", {
+          method: "POST",
+          credentials: "include",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message: args.message, client_meta: args.position || { x: 0, y: 0 } })
+        }).then(function(r) { return r.json(); });
+        break;
+
+      case "comments.delete":
+        promise = fetch("https://www.figma.com/api/file/" + fileKey + "/comments/" + args.commentId, {
+          method: "DELETE", credentials: "include"
+        }).then(function(r) { return r.json(); });
+        break;
+
+      case "comments.resolve":
+        promise = fetch("https://www.figma.com/api/file/" + fileKey + "/comments/" + args.commentId, {
+          method: "PUT", credentials: "include",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ resolved: true })
+        }).then(function(r) { return r.json(); });
+        break;
+
+      case "versions":
+        var limit = (args.limit || 20);
+        promise = fetch("https://www.figma.com/api/versions/" + fileKey + "?page_size=" + limit, { credentials: "include" })
+          .then(function(r) { return r.json(); })
+          .then(function(data) {
+            return { versions: (data.versions || []).map(function(v) {
+              return { id: v.id, label: v.label, created: v.created_at, user: v.user && v.user.handle };
+            }) };
+          });
+        break;
+
+      case "fetch-image":
+        // For createImageAsync — fetch image as array buffer, return as base64
+        promise = fetch(args.url)
+          .then(function(r) { return r.arrayBuffer(); })
+          .then(function(buf) {
+            var bytes = new Uint8Array(buf);
+            var binary = "";
+            for (var i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+            return { base64: btoa(binary), length: bytes.length };
+          });
+        break;
+
+      default:
+        parent.postMessage({ pluginMessage: {
+          type: "DELEGATE_RESPONSE",
+          id: delegationId,
+          error: "Unknown delegate command: " + command
+        } }, "*");
+        return;
+    }
+
+    promise.then(function(result) {
+      parent.postMessage({ pluginMessage: {
+        type: "DELEGATE_RESPONSE",
+        id: delegationId,
+        result: result
+      } }, "*");
+    }).catch(function(e) {
+      parent.postMessage({ pluginMessage: {
+        type: "DELEGATE_RESPONSE",
+        id: delegationId,
+        error: e.message || String(e)
+      } }, "*");
+    });
+  }
+
+  connect();
+})();
+</script>
+</body>
+</html>
