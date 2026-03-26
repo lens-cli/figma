@@ -73,7 +73,7 @@ async function runFigmaReadCommand(ctx) {
       const id = cleanRest.find((a) => /^\d+:\d+$/.test(a));
       const depth = cleanRest.find((a) => /^\d+$/.test(a) && !/^\d+:\d+$/.test(a));
       if (!id) {
-        console.error("Usage: lens figma ancestors <node-id> [depth]");
+        console.error("Usage: lens-figma ancestors <node-id> [depth]");
         process.exit(1);
       }
       return cdpCommand("get-ancestors", { id, depth: depth ? parseInt(depth) : undefined });
@@ -82,7 +82,7 @@ async function runFigmaReadCommand(ctx) {
       const id = cleanRest.find((a) => /^\d+:\d+$/.test(a));
       const depth = cleanRest.find((a) => /^\d+$/.test(a) && !/^\d+:\d+$/.test(a));
       if (!id) {
-        console.error("Usage: lens figma children <node-id> [depth]");
+        console.error("Usage: lens-figma children <node-id> [depth]");
         process.exit(1);
       }
       return cdpCommand("get-children", { id, depth: depth ? parseInt(depth) : undefined });
@@ -90,7 +90,7 @@ async function runFigmaReadCommand(ctx) {
     case "bindings": {
       const id = cleanRest.find((a) => /^\d+:\d+$/.test(a));
       if (!id) {
-        console.error("Usage: lens figma bindings <node-id>");
+        console.error("Usage: lens-figma bindings <node-id>");
         process.exit(1);
       }
       return cdpCommand("get-node-bindings", { id });
@@ -98,7 +98,7 @@ async function runFigmaReadCommand(ctx) {
     case "bounds": {
       const id = cleanRest.find((a) => /^\d+:\d+$/.test(a));
       if (!id) {
-        console.error("Usage: lens figma bounds <node-id>");
+        console.error("Usage: lens-figma bounds <node-id>");
         process.exit(1);
       }
       return cdpCommand("node-bounds", { id });
@@ -107,7 +107,7 @@ async function runFigmaReadCommand(ctx) {
       const parentId = cleanRest.find((a) => /^\d+:\d+$/.test(a));
       const nums = cleanRest.filter((a) => /^-?\d+(\.\d+)?$/.test(a));
       if (!parentId || nums.length < 2) {
-        console.error("Usage: lens figma find-at <parent-id> <x> <y>");
+        console.error("Usage: lens-figma find-at <parent-id> <x> <y>");
         process.exit(1);
       }
       return cdpCommand("find-node-at-point", { parentId, x: parseFloat(nums[0]), y: parseFloat(nums[1]) });
@@ -129,7 +129,7 @@ async function runFigmaReadCommand(ctx) {
     case "find-page": {
       const name = cleanRest.join(" ");
       if (!name) {
-        console.error("Usage: lens figma find-page <name>");
+        console.error("Usage: lens-figma find-page <name>");
         process.exit(1);
       }
       return cdpCommand("find-page", { name });
@@ -140,7 +140,7 @@ async function runFigmaReadCommand(ctx) {
       const select = cleanRest.find((a) => a.startsWith("--select="))?.split("=")[1]?.split(",");
       const limit = cleanRest.find((a) => a.startsWith("--limit="))?.split("=")[1];
       if (!selector) {
-        console.error("Usage: lens figma query <selector> [--root=id] [--select=fields] [--limit=n]");
+        console.error("Usage: lens-figma query <selector> [--root=id] [--select=fields] [--limit=n]");
         process.exit(1);
       }
       return cdpCommand("query", { selector, rootId, select, limit: limit ? parseInt(limit) : undefined });

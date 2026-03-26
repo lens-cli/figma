@@ -44,7 +44,7 @@ async function runFigmaExportAnalysisCommand(ctx) {
     }
     case "export.svg": {
       const id = cleanRest.find((a) => /^\d+:\d+$/.test(a));
-      if (!id) { console.error("Usage: lens figma export.svg <node-id>"); process.exit(1); }
+      if (!id) { console.error("Usage: lens-figma export.svg <node-id>"); process.exit(1); }
       return cdpCommand("export-node-svg", { id });
     }
     case "export.selection":
@@ -83,12 +83,12 @@ async function runFigmaExportAnalysisCommand(ctx) {
     }
     case "comment.delete": {
       const commentId = cleanRest[0];
-      if (!commentId) { console.error("Usage: lens figma comment.delete <comment-id>"); process.exit(1); }
+      if (!commentId) { console.error("Usage: lens-figma comment.delete <comment-id>"); process.exit(1); }
       return cdpCommand("comments.delete", { commentId });
     }
     case "comment.resolve": {
       const commentId = cleanRest[0];
-      if (!commentId) { console.error("Usage: lens figma comment.resolve <comment-id>"); process.exit(1); }
+      if (!commentId) { console.error("Usage: lens-figma comment.resolve <comment-id>"); process.exit(1); }
       return cdpCommand("comments.resolve", { commentId });
     }
     case "versions": {
@@ -100,31 +100,31 @@ async function runFigmaExportAnalysisCommand(ctx) {
     case "component.add-prop": {
       const componentId = cleanRest.find((a) => /^\d+:\d+$/.test(a));
       const opts = parseCreateOpts(cleanRest);
-      if (!componentId || !opts.name || !opts.type) { console.error("Usage: lens figma component.add-prop <component-id> --name=PropName --type=BOOLEAN|TEXT|INSTANCE_SWAP|VARIANT --defaultValue=..."); process.exit(1); }
+      if (!componentId || !opts.name || !opts.type) { console.error("Usage: lens-figma component.add-prop <component-id> --name=PropName --type=BOOLEAN|TEXT|INSTANCE_SWAP|VARIANT --defaultValue=..."); process.exit(1); }
       return cdpCommand("add-component-property", { componentId, name: opts.name, type: opts.type, defaultValue: opts.defaultValue });
     }
     case "component.edit-prop": {
       const componentId = cleanRest.find((a) => /^\d+:\d+$/.test(a));
       const opts = parseCreateOpts(cleanRest);
-      if (!componentId || !opts.name) { console.error("Usage: lens figma component.edit-prop <component-id> --name=PropName [--defaultValue=...]"); process.exit(1); }
+      if (!componentId || !opts.name) { console.error("Usage: lens-figma component.edit-prop <component-id> --name=PropName [--defaultValue=...]"); process.exit(1); }
       return cdpCommand("edit-component-property", { componentId, name: opts.name, defaultValue: opts.defaultValue });
     }
     case "component.delete-prop": {
       const componentId = cleanRest.find((a) => /^\d+:\d+$/.test(a));
       const name = cleanRest.find((a) => a.startsWith("--name="))?.split("=")[1] || cleanRest.filter((a) => !a.startsWith("--") && !/^\d+:\d+$/.test(a)).join(" ");
-      if (!componentId || !name) { console.error("Usage: lens figma component.delete-prop <component-id> --name=PropName"); process.exit(1); }
+      if (!componentId || !name) { console.error("Usage: lens-figma component.delete-prop <component-id> --name=PropName"); process.exit(1); }
       return cdpCommand("delete-component-property", { componentId, name });
     }
     case "path.get": {
       const id = cleanRest.find((a) => /^\d+:\d+$/.test(a));
-      if (!id) { console.error("Usage: lens figma path.get <node-id>"); process.exit(1); }
+      if (!id) { console.error("Usage: lens-figma path.get <node-id>"); process.exit(1); }
       return cdpCommand("path-get", { id });
     }
     case "path.set": {
       const id = cleanRest.find((a) => /^\d+:\d+$/.test(a));
       const pathData = cleanRest.find((a) => a.startsWith("M") || a.startsWith("m"));
       const windingRule = cleanRest.find((a) => a.startsWith("--windingRule="))?.split("=")[1];
-      if (!id || !pathData) { console.error("Usage: lens figma path.set <node-id> <svg-path-data> [--windingRule=NONZERO|EVENODD]"); process.exit(1); }
+      if (!id || !pathData) { console.error("Usage: lens-figma path.set <node-id> <svg-path-data> [--windingRule=NONZERO|EVENODD]"); process.exit(1); }
       return cdpCommand("path-set", { id, path: pathData, windingRule });
     }
     case "copy.props":

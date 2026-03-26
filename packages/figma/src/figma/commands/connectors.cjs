@@ -16,7 +16,7 @@ async function runFigmaConnectorCommand(ctx) {
       const startArg = cleanRest.find((a) => a.startsWith("--start="))?.split("=")[1];
       const endArg = cleanRest.find((a) => a.startsWith("--end="))?.split("=")[1];
       if (!startArg || !endArg) {
-        console.error("Usage: lens figma connector.create --start=<id>[:magnet] --end=<id>[:magnet]");
+        console.error("Usage: lens-figma connector.create --start=<id>[:magnet] --end=<id>[:magnet]");
         process.exit(1);
       }
       const [startId, startMagnet] = startArg.split(":");
@@ -35,7 +35,7 @@ async function runFigmaConnectorCommand(ctx) {
     case "connector.get": {
       const id = cleanRest.find((a) => /^\d+:\d+$/.test(a));
       if (!id) {
-        console.error("Usage: lens figma connector.get <connector-id>");
+        console.error("Usage: lens-figma connector.get <connector-id>");
         process.exit(1);
       }
       return cdpCommand("connector-get", { id });
@@ -43,7 +43,7 @@ async function runFigmaConnectorCommand(ctx) {
     case "connector.set": {
       const id = cleanRest.find((a) => /^\d+:\d+$/.test(a));
       if (!id) {
-        console.error("Usage: lens figma connector.set <connector-id> [--start=id:magnet] [--end=id:magnet] [--name=...]");
+        console.error("Usage: lens-figma connector.set <connector-id> [--start=id:magnet] [--end=id:magnet] [--name=...]");
         process.exit(1);
       }
       const setOpts = {};

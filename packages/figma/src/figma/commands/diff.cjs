@@ -22,7 +22,7 @@ async function runFigmaDiffCommand(ctx) {
     sub,
     cleanRest,
     json,
-    runtime: { fs, path, os, cdpCommand },
+    runtime: { fs, path, os, cdpCommand, execSync: runtimeExecSync },
     analysisOps: {
       serializeNode,
       flattenTree,
@@ -43,7 +43,7 @@ async function runFigmaDiffCommand(ctx) {
       const id = cleanRest.find((a) => /^\d+:\d+$/.test(a));
       const nums = cleanRest.filter((a) => /^-?\d+(\.\d+)?$/.test(a));
       if (!id || nums.length < 2) {
-        console.error("Usage: lens figma path.move <vector-id> <tx> <ty>");
+        console.error("Usage: lens-figma path.move <vector-id> <tx> <ty>");
         process.exit(1);
       }
       return figmaPathTransform(id, { tx: parseFloat(nums[0]), ty: parseFloat(nums[1]) });
@@ -52,7 +52,7 @@ async function runFigmaDiffCommand(ctx) {
       const id = cleanRest.find((a) => /^\d+:\d+$/.test(a));
       const factor = cleanRest.find((a) => /^-?\d+(\.\d+)?$/.test(a) && !/^\d+:\d+$/.test(a));
       if (!id || !factor) {
-        console.error("Usage: lens figma path.scale <vector-id> <factor>");
+        console.error("Usage: lens-figma path.scale <vector-id> <factor>");
         process.exit(1);
       }
       const value = parseFloat(factor);
@@ -62,7 +62,7 @@ async function runFigmaDiffCommand(ctx) {
       const id = cleanRest.find((a) => /^\d+:\d+$/.test(a));
       const axis = cleanRest.find((a) => a === "x" || a === "y");
       if (!id || !axis) {
-        console.error("Usage: lens figma path.flip <vector-id> <x|y>");
+        console.error("Usage: lens-figma path.flip <vector-id> <x|y>");
         process.exit(1);
       }
       return figmaPathTransform(id, { flipX: axis === "x", flipY: axis === "y" });
@@ -93,7 +93,7 @@ async function runFigmaDiffCommand(ctx) {
       const nodeId = cleanRest.find((a) => /^\d+:\d+$/.test(a));
       const propsArg = cleanRest.find((a) => a.startsWith("--props="));
       if (!nodeId || !propsArg) {
-        console.error("Usage: lens figma diff.preview <node-id> --props='{\"opacity\":0.5}'");
+        console.error("Usage: lens-figma diff.preview <node-id> --props='{\"opacity\":0.5}'");
         process.exit(1);
       }
       const newProps = JSON.parse(propsArg.split("=").slice(1).join("="));
@@ -107,7 +107,7 @@ async function runFigmaDiffCommand(ctx) {
     case "diff.patch": {
       const ids = cleanRest.filter((a) => /^\d+:\d+$/.test(a));
       if (ids.length < 2) {
-        console.error("Usage: lens figma diff.patch <from-id> <to-id>");
+        console.error("Usage: lens-figma diff.patch <from-id> <to-id>");
         process.exit(1);
       }
       const [fromId, toId] = ids;
@@ -138,7 +138,7 @@ async function runFigmaDiffCommand(ctx) {
     case "diff.pixels": {
       const ids = cleanRest.filter((a) => /^\d+:\d+$/.test(a));
       if (ids.length < 2) {
-        console.error("Usage: lens figma diff.pixels <id1> <id2> [--out=diff.png]");
+        console.error("Usage: lens-figma diff.pixels <id1> <id2> [--out=diff.png]");
         process.exit(1);
       }
       const [id1, id2] = ids;
@@ -152,10 +152,13 @@ async function runFigmaDiffCommand(ctx) {
       fs.writeFileSync(tmp2, Buffer.from(exp2.base64 || exp2.data || exp2, "base64"));
       try {
         const metric = cleanRest.find((a) => a.startsWith("--metric="))?.split("=")[1] || "AE";
-        const out = execSync(`magick compare -metric ${metric} "${tmp1}" "${tmp2}" "${outFile}" 2>&1`, { encoding: "utf-8" });
+        const out = runtimeExecSync(`magick compare -metric ${metric} "${tmp1}" "${tmp2}" "${outFile}" 2>&1`, { encoding: "utf-8" });
         return `Diff saved to ${outFile}\n${out.trim()}`;
       } catch (error) {
         if (fs.existsSync(outFile)) return `Diff saved to ${outFile}\n${error.stdout || error.stderr || ""}`.trim();
+        if (error.code === "ENOENT" || /not found|command not found/i.test(error.message || "")) {
+          throw new Error("diff.pixels needs ImageMagick. Install it so the 'magick' command is on PATH.");
+        }
         throw new Error(`ImageMagick compare failed: ${error.message}`);
       } finally {
         try { fs.unlinkSync(tmp1); } catch {}
@@ -165,7 +168,7 @@ async function runFigmaDiffCommand(ctx) {
     case "diff.code": {
       const ids = cleanRest.filter((a) => /^\d+:\d+$/.test(a));
       if (ids.length < 2) {
-        console.error("Usage: lens figma diff.code <id1> <id2>");
+        console.error("Usage: lens-figma diff.code <id1> <id2>");
         process.exit(1);
       }
       const [id1, id2] = ids;

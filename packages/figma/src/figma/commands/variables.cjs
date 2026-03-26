@@ -26,7 +26,7 @@ async function runFigmaVariablesCommand(ctx) {
     case "variable.get": {
       const id = cleanRest[0];
       if (!id) {
-        console.error("Usage: lens figma variable.get <variable-id>");
+        console.error("Usage: lens-figma variable.get <variable-id>");
         process.exit(1);
       }
       return cdpCommand("get-variable", { id });
@@ -41,7 +41,7 @@ async function runFigmaVariablesCommand(ctx) {
       const name = cleanRest.filter((a) => !a.startsWith("--")).join(" ");
       const opts = parseCreateOpts(cleanRest);
       if (!name || !opts.collectionId || !opts.type) {
-        console.error("Usage: lens figma variable.create <name> --collectionId=id --type=COLOR|FLOAT|STRING|BOOLEAN [--value=...]");
+        console.error("Usage: lens-figma variable.create <name> --collectionId=id --type=COLOR|FLOAT|STRING|BOOLEAN [--value=...]");
         process.exit(1);
       }
       return cdpCommand("create-variable", { name, collectionId: opts.collectionId, type: opts.type, value: opts.value });
@@ -50,7 +50,7 @@ async function runFigmaVariablesCommand(ctx) {
       const id = cleanRest.find((a) => !a.startsWith("--"));
       const opts = parseCreateOpts(cleanRest);
       if (!id || !opts.modeId || opts.value === undefined) {
-        console.error("Usage: lens figma variable.set <variable-id> --modeId=id --value=...");
+        console.error("Usage: lens-figma variable.set <variable-id> --modeId=id --value=...");
         process.exit(1);
       }
       return cdpCommand("set-variable-value", { id, modeId: opts.modeId, value: opts.value });
@@ -58,7 +58,7 @@ async function runFigmaVariablesCommand(ctx) {
     case "variable.delete": {
       const id = cleanRest[0];
       if (!id) {
-        console.error("Usage: lens figma variable.delete <variable-id>");
+        console.error("Usage: lens-figma variable.delete <variable-id>");
         process.exit(1);
       }
       return cdpCommand("delete-variable", { id });
@@ -67,7 +67,7 @@ async function runFigmaVariablesCommand(ctx) {
       const nodeId = cleanRest.find((a) => /^\d+:\d+$/.test(a));
       const opts = parseCreateOpts(cleanRest);
       if (!nodeId || !opts.field || !opts.variableId) {
-        console.error("Usage: lens figma variable.bind <node-id> --field=fills --variableId=id [--paintIndex=0]");
+        console.error("Usage: lens-figma variable.bind <node-id> --field=fills --variableId=id [--paintIndex=0]");
         process.exit(1);
       }
       if (opts.field === "fills" || opts.field === "fill") {
@@ -83,7 +83,7 @@ async function runFigmaVariablesCommand(ctx) {
     case "collection.get": {
       const id = cleanRest[0];
       if (!id) {
-        console.error("Usage: lens figma collection.get <collection-id>");
+        console.error("Usage: lens-figma collection.get <collection-id>");
         process.exit(1);
       }
       return cdpCommand("get-variable-collection", { id });
@@ -91,7 +91,7 @@ async function runFigmaVariablesCommand(ctx) {
     case "collection.create": {
       const name = cleanRest.filter((a) => !a.startsWith("--")).join(" ");
       if (!name) {
-        console.error("Usage: lens figma collection.create <name>");
+        console.error("Usage: lens-figma collection.create <name>");
         process.exit(1);
       }
       return cdpCommand("create-variable-collection", { name });
@@ -99,7 +99,7 @@ async function runFigmaVariablesCommand(ctx) {
     case "collection.delete": {
       const id = cleanRest[0];
       if (!id) {
-        console.error("Usage: lens figma collection.delete <collection-id>");
+        console.error("Usage: lens-figma collection.delete <collection-id>");
         process.exit(1);
       }
       return cdpCommand("delete-variable-collection", { id });

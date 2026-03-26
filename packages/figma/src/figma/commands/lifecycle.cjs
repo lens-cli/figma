@@ -65,14 +65,14 @@ async function runFigmaLifecycleCommand(ctx) {
         return TERMINAL;
       }
       default:
-        console.error("Usage: lens figma daemon <start|stop|status|logs>");
+        console.error("Usage: lens-figma daemon <start|stop|status|logs>");
         process.exit(1);
     }
   }
 
   if (sub === "plugin-server") {
     if (cleanRest.length > 0) {
-      console.error("Usage: lens figma plugin-server");
+      console.error("Usage: lens-figma plugin-server");
       process.exit(1);
     }
     try {
@@ -107,7 +107,7 @@ async function runFigmaLifecycleCommand(ctx) {
 
   if (sub === "plugin-status") {
     if (cleanRest.length > 0) {
-      console.error("Usage: lens figma plugin-status");
+      console.error("Usage: lens-figma plugin-status");
       process.exit(1);
     }
     if (state.pluginConnected) {
@@ -126,7 +126,7 @@ async function runFigmaLifecycleCommand(ctx) {
         ) {
           state.cleanupEndpoint(state.pluginIpcSock);
           console.log("Plugin not connected.");
-          console.log("Start server: lens figma plugin-server");
+          console.log("Start server: lens-figma plugin-server");
           console.log("Then open 'Lens Bridge' plugin in Figma.");
           return TERMINAL;
         }
@@ -135,7 +135,7 @@ async function runFigmaLifecycleCommand(ctx) {
       return TERMINAL;
     }
     console.log("Plugin not connected.");
-    console.log("Start server: lens figma plugin-server");
+    console.log("Start server: lens-figma plugin-server");
     console.log("Then open 'Lens Bridge' plugin in Figma.");
     return TERMINAL;
   }

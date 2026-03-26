@@ -272,7 +272,7 @@ describe("figma command families", () => {
       }),
     ).rejects.toThrow("EXIT");
 
-    expect(error).toHaveBeenCalledWith("Usage: lens figma plugin-server");
+    expect(error).toHaveBeenCalledWith("Usage: lens-figma plugin-server");
     expect(startPluginWsServer).not.toHaveBeenCalled();
     expect(exit).toHaveBeenCalledWith(1);
   });
@@ -301,7 +301,7 @@ describe("figma command families", () => {
       }),
     ).rejects.toThrow("EXIT");
 
-    expect(error).toHaveBeenCalledWith("Usage: lens figma plugin-status");
+    expect(error).toHaveBeenCalledWith("Usage: lens-figma plugin-status");
     expect(exit).toHaveBeenCalledWith(1);
   });
 
@@ -332,7 +332,7 @@ describe("figma command families", () => {
     expect(cleanupEndpoint).toHaveBeenCalledWith("/tmp/lens-figma-plugin.sock");
     expect(log.mock.calls.map(([line]) => line)).toEqual([
       "Plugin not connected.",
-      "Start server: lens figma plugin-server",
+      "Start server: lens-figma plugin-server",
       "Then open 'Lens Bridge' plugin in Figma.",
     ]);
   });

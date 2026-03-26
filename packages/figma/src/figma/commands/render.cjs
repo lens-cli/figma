@@ -17,7 +17,7 @@ async function runFigmaRenderCommand(ctx) {
       const nodeId = cleanRest.find((a) => /^\d+:\d+$/.test(a));
       const outFile = cleanRest.find((a) => a.startsWith("--out="))?.split("=")[1];
       if (!nodeId) {
-        console.error("Usage: lens figma export.jsx <node-id> [--out=file.jsx]");
+        console.error("Usage: lens-figma export.jsx <node-id> [--out=file.jsx]");
         process.exit(1);
       }
       const jsx = await figmaExportJsx(nodeId);

@@ -10,6 +10,7 @@
  * No MCP, no REST API, no tokens, no costs.
  */
 
+const { execSync } = require("child_process");
 const net = require("net");
 const path = require("path");
 const os = require("os");
@@ -283,6 +284,7 @@ async function runFigmaCommand(args, socketPath, globalOpts = {}) {
         path,
         os,
         parseCreateOpts,
+        execSync,
         cdpCommand,
         sendLensCommand,
         getTransport,
