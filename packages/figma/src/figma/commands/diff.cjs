@@ -1,4 +1,5 @@
-const { execSync } = require("child_process");
+
+const { comparePngBuffers, formatMetric } = require("../diff/pixels.cjs");
 
 const FIGMA_DIFF_COMMANDS = new Set([
   "diff.preview",
@@ -22,7 +23,7 @@ async function runFigmaDiffCommand(ctx) {
     sub,
     cleanRest,
     json,
-    runtime: { fs, path, os, cdpCommand, execSync: runtimeExecSync },
+    runtime: { fs, path, os, cdpCommand },
     analysisOps: {
       serializeNode,
       flattenTree,
@@ -152,14 +153,9 @@ async function runFigmaDiffCommand(ctx) {
       fs.writeFileSync(tmp2, Buffer.from(exp2.base64 || exp2.data || exp2, "base64"));
       try {
         const metric = cleanRest.find((a) => a.startsWith("--metric="))?.split("=")[1] || "AE";
-        const out = runtimeExecSync(`magick compare -metric ${metric} "${tmp1}" "${tmp2}" "${outFile}" 2>&1`, { encoding: "utf-8" });
-        return `Diff saved to ${outFile}\n${out.trim()}`;
-      } catch (error) {
-        if (fs.existsSync(outFile)) return `Diff saved to ${outFile}\n${error.stdout || error.stderr || ""}`.trim();
-        if (error.code === "ENOENT" || /not found|command not found/i.test(error.message || "")) {
-          throw new Error("diff.pixels needs ImageMagick. Install it so the 'magick' command is on PATH.");
-        }
-        throw new Error(`ImageMagick compare failed: ${error.message}`);
+        const result = comparePngBuffers(fs.readFileSync(tmp1), fs.readFileSync(tmp2));
+        fs.writeFileSync(outFile, result.png);
+        return `Diff saved to ${outFile}\n${formatMetric(result, metric)}`;
       } finally {
         try { fs.unlinkSync(tmp1); } catch {}
         try { fs.unlinkSync(tmp2); } catch {}

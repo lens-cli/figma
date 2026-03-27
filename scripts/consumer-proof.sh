@@ -80,6 +80,19 @@ if (!fs.existsSync(pluginManifest)) throw new Error("plugin manifest is not ship
 const bundle = path.join(path.dirname(pluginManifest), "code.js");
 execFileSync(process.execPath, ["--check", bundle]);
 console.log("  PASS  the companion plugin and a parseable code.js ship with the package");
+
+const { PNG } = require("pngjs");
+const { comparePngBuffers } = require("@lens-cli/figma/src/figma/diff/pixels.cjs");
+const makePng = (rgba) => {
+  const png = new PNG({ width: 2, height: 2 });
+  for (let i = 0; i < png.data.length; i += 4) png.data.set(rgba, i);
+  return PNG.sync.write(png);
+};
+const identical = comparePngBuffers(makePng([255, 255, 255, 255]), makePng([255, 255, 255, 255]));
+if (identical.ae !== 0) throw new Error(`identical images reported ${identical.ae} differing pixels`);
+const different = comparePngBuffers(makePng([255, 255, 255, 255]), makePng([0, 0, 0, 255]));
+if (different.ae !== 4) throw new Error(`different images reported ${different.ae} differing pixels`);
+console.log("  PASS  pixel diff runs in-process with no external binary");
 NODE
 
 echo "Transport detection without Figma"

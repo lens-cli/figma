@@ -68,9 +68,7 @@ lens-figma daemon stop
 
 ## Requirements
 
-Node 20 or newer.
-
-`diff.pixels` shells out to ImageMagick (`compare`), so install it if you use that command. Everything else runs without external binaries.
+Node 20 or newer, and nothing else. Image comparison runs in-process, so no external binaries are needed.
 
 ## Notes on the browser transport
 
