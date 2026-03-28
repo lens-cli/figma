@@ -45,6 +45,7 @@ const { createBrowserTransport } = require("./figma/transports/browser.cjs");
 const { createAutoDetectTransport } = require("./figma/transports/auto-detect.cjs");
 const { createPluginBridgeTransport } = require("./figma/transports/plugin-bridge.cjs");
 const { createCDPTransport } = require("./figma/transports/cdp.cjs");
+const { assertTransportSupports, requiredTransports } = require("./figma/transport-support.cjs");
 
 const state = createTransportState();
 
@@ -270,6 +271,10 @@ async function runFigmaCommand(args, socketPath, globalOpts = {}) {
   const rest = args.slice(1);
   const json = args.includes("--json");
   const cleanRest = rest.filter((a) => a !== "--json");
+
+  if (requiredTransports(sub)) {
+    assertTransportSupports(sub, await getTransport());
+  }
 
   try {
     let result;
@@ -576,7 +581,7 @@ Advanced:
   eval <code>                   Run JS in Figma context (CDP only)
   key <combo>                   Raw key press (browser)
   arrange [ids] <grid|row|column> [--gap --cols]
-  copy.props / paste.props      Copy/paste properties
+  copy.props / paste.props      Copy/paste properties (browser only)
 
 Flags:
   --json       Raw JSON output
