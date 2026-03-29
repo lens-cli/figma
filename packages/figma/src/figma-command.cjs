@@ -272,6 +272,9 @@ async function runFigmaCommand(args, socketPath, globalOpts = {}) {
   const json = args.includes("--json");
   const cleanRest = rest.filter((a) => a !== "--json");
 
+  // Naming the current transport is what lets the refusal be useful, so
+  // auto-detection runs first. A forced transport is already known, and
+  // getTransport returns it without probing.
   if (requiredTransports(sub)) {
     assertTransportSupports(sub, await getTransport());
   }
