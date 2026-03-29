@@ -26,14 +26,27 @@ function comparePngBuffers(aBuffer, bBuffer) {
   let maxDelta = 0;
 
   for (let i = 0; i < a.data.length; i += 4) {
+    const alphaA = a.data[i + 3];
+    const alphaB = b.data[i + 3];
     let differs = false;
-    for (let channel = 0; channel < 4; channel++) {
-      const delta = a.data[i + channel] - b.data[i + channel];
+
+    // Compare colour after weighting by alpha, which is what a pixel looks
+    // like over a background. Without it, hiding a pixel changes nothing in
+    // the colour channels and an opaque-to-transparent edit reports a quarter
+    // of its real error.
+    for (let channel = 0; channel < 3; channel++) {
+      const delta = (a.data[i + channel] * alphaA) / 255 - (b.data[i + channel] * alphaB) / 255;
       if (delta !== 0) differs = true;
       sumSquares += delta * delta;
       sumAbs += Math.abs(delta);
       if (Math.abs(delta) > maxDelta) maxDelta = Math.abs(delta);
     }
+
+    const alphaDelta = alphaA - alphaB;
+    if (alphaDelta !== 0) differs = true;
+    sumSquares += alphaDelta * alphaDelta;
+    sumAbs += Math.abs(alphaDelta);
+    if (Math.abs(alphaDelta) > maxDelta) maxDelta = Math.abs(alphaDelta);
 
     if (differs) {
       diffPixels += 1;

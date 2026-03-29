@@ -64,6 +64,25 @@ describe("pixel diff", () => {
     expect([diff.data[0], diff.data[1], diff.data[2], diff.data[3]]).toEqual([255, 0, 0, 255]);
   });
 
+  it("treats an opaque-to-transparent change as a full difference", () => {
+    const opaque = makePng(1, 1, [255, 255, 255, 255]);
+    const transparent = makePng(1, 1, [255, 255, 255, 0]);
+    const result = comparePngBuffers(opaque, transparent);
+
+    expect(result.ae).toBe(1);
+    expect(result.mae).toBe(1);
+    expect(result.rmse).toBe(1);
+    expect(result.psnr).toBe(0);
+    expect(result.pae).toBe(1);
+  });
+
+  it("ignores colour hidden behind full transparency", () => {
+    const hiddenRed = makePng(1, 1, [255, 0, 0, 0]);
+    const hiddenBlue = makePng(1, 1, [0, 0, 255, 0]);
+
+    expect(comparePngBuffers(hiddenRed, hiddenBlue).ae).toBe(0);
+  });
+
   it("rejects images of different sizes with both dimensions in the message", () => {
     const wider = makePng(3, 2, [255, 255, 255, 255]);
 

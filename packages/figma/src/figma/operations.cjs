@@ -157,7 +157,7 @@ function createFigmaOperations(deps) {
 
   async function figmaMove(args) {
     const transport = await getTransport();
-    if (transport !== "browser" && args.id) return cdpCommand("move", args);
+    if (transport !== "browser") return cdpCommand("move", args);
     return browserRecipes.move(args);
   }
 
@@ -169,7 +169,7 @@ function createFigmaOperations(deps) {
 
   async function figmaDelete(args) {
     const transport = await getTransport();
-    if (transport !== "browser" && args.id) return cdpCommand("delete", args);
+    if (transport !== "browser") return cdpCommand("delete", args);
     return browserRecipes.delete(args);
   }
 
@@ -181,19 +181,34 @@ function createFigmaOperations(deps) {
 
   async function figmaGroup(args) {
     const transport = await getTransport();
-    if (transport !== "browser" && args.ids) return cdpCommand("group", args);
+    if (transport !== "browser") {
+      if (!Array.isArray(args.ids) || args.ids.length === 0) {
+        throw new Error("group needs node ids on CDP or the plugin. In browser mode it groups the selection.");
+      }
+      return cdpCommand("group", args);
+    }
     return browserRecipes.group(args);
   }
 
   async function figmaUngroup(args) {
     const transport = await getTransport();
-    if (transport !== "browser" && args.id) return cdpCommand("ungroup", args);
+    if (transport !== "browser") {
+      if (!args.id) {
+        throw new Error("ungroup needs a node id on CDP or the plugin. In browser mode it ungroups the selection.");
+      }
+      return cdpCommand("ungroup", args);
+    }
     return browserRecipes.ungroup(args);
   }
 
   async function figmaFlatten(args) {
     const transport = await getTransport();
-    if (transport !== "browser" && args.ids) return cdpCommand("flatten", args);
+    if (transport !== "browser") {
+      if (!Array.isArray(args.ids) || args.ids.length === 0) {
+        throw new Error("flatten needs node ids on CDP or the plugin. In browser mode it flattens the selection.");
+      }
+      return cdpCommand("flatten", args);
+    }
     return browserRecipes.flatten(args);
   }
 
@@ -234,19 +249,34 @@ function createFigmaOperations(deps) {
 
   async function figmaComponentCreate(args) {
     const transport = await getTransport();
-    if (transport !== "browser" && args.id) return cdpCommand("component.create", args);
+    if (transport !== "browser") {
+      if (!args.id) {
+        throw new Error("component.create needs a node id on CDP or the plugin. In browser mode it uses the selection.");
+      }
+      return cdpCommand("component.create", args);
+    }
     return browserRecipes.componentCreate(args);
   }
 
   async function figmaComponentDetach(args) {
     const transport = await getTransport();
-    if (transport !== "browser" && args.id) return cdpCommand("component.detach", args);
+    if (transport !== "browser") {
+      if (!args.id) {
+        throw new Error("component.detach needs a node id on CDP or the plugin. In browser mode it uses the selection.");
+      }
+      return cdpCommand("component.detach", args);
+    }
     return browserRecipes.componentDetach(args);
   }
 
   async function figmaAutoLayout(args) {
     const transport = await getTransport();
-    if (transport !== "browser" && args.id) return cdpCommand("autolayout", args);
+    if (transport !== "browser") {
+      if (!args.id) {
+        throw new Error("autolayout needs a node id on CDP or the plugin. In browser mode it uses the selection.");
+      }
+      return cdpCommand("autolayout", args);
+    }
     return browserRecipes.autoLayout(args);
   }
 
@@ -258,7 +288,10 @@ function createFigmaOperations(deps) {
 
   async function figmaZoomTo(args) {
     const transport = await getTransport();
-    if (transport !== "browser" && args.id) return cdpCommand("zoom-to", args);
+    if (transport !== "browser") {
+      if (args.id) return cdpCommand("zoom-to", args);
+      throw new Error("zoom <level> is browser-only. On CDP or the plugin, zoom to a node: zoom <node-id>.");
+    }
     return browserRecipes.zoomTo(args);
   }
 
@@ -270,7 +303,10 @@ function createFigmaOperations(deps) {
 
   async function figmaExport(args = {}) {
     const transport = await getTransport();
-    if (transport !== "browser" && args.id) {
+    if (transport !== "browser") {
+      if (!args.id) {
+        throw new Error("export needs a node id on CDP or the plugin. Use export.selection to export the selection.");
+      }
       return cdpCommand("export-node", { id: args.id, format: args.format, scale: args.scale });
     }
     return browserRecipes.exportDialog();
