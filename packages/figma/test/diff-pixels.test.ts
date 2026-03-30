@@ -50,8 +50,22 @@ describe("pixel diff", () => {
     expect(result.ae).toBe(1);
     expect(result.percent).toBe(25);
     expect(result.pae).toBe(1);
-    expect(result.rmse).toBeGreaterThan(0);
-    expect(result.psnr).toBeGreaterThan(0);
+    expect(result.mae).toBeCloseTo(0.1875, 10);
+    expect(result.rmse).toBeCloseTo(Math.sqrt(3 / 16), 10);
+    expect(result.psnr).toBeCloseTo(10 * Math.log10(16 / 3), 8);
+  });
+
+  it("weighs colour by alpha for a half-transparent change", () => {
+    const opaque = makePng(1, 1, [255, 0, 0, 255]);
+    const half = makePng(1, 1, [255, 0, 0, 128]);
+    const result = comparePngBuffers(opaque, half);
+
+    // Red contributes 127 and alpha contributes 127, each squared, over four
+    // channels: the only two non-zero deltas in the pixel.
+    expect(result.mae).toBeCloseTo(254 / 1020, 10);
+    expect(result.rmse).toBeCloseTo(Math.sqrt((2 * 127 * 127) / 4) / 255, 10);
+    expect(result.psnr).toBeCloseTo(10 * Math.log10(65025 / 8064.5), 8);
+    expect(result.pae).toBeCloseTo(127 / 255, 10);
   });
 
   it("produces a diff image the same size as the inputs", () => {
@@ -98,9 +112,9 @@ describe("pixel diff", () => {
     const result = comparePngBuffers(white, changed);
 
     expect(formatMetric(result, "AE")).toBe("AE 1 (25.000% of 4 pixels)");
-    expect(formatMetric(result, "MAE")).toMatch(/^MAE \d/);
-    expect(formatMetric(result, "RMSE")).toMatch(/^RMSE \d/);
-    expect(formatMetric(result, "PSNR")).toMatch(/^PSNR \d/);
+    expect(formatMetric(result, "MAE")).toBe("MAE 0.187500");
+    expect(formatMetric(result, "RMSE")).toBe("RMSE 0.433013");
+    expect(formatMetric(result, "PSNR")).toBe("PSNR 7.27");
     expect(formatMetric(result, "PAE")).toBe("PAE 1.000000");
     expect(formatMetric(comparePngBuffers(white, white), "PSNR")).toBe("PSNR inf (images identical)");
     expect(() => formatMetric(result, "NOPE")).toThrow("Unknown metric: NOPE");

@@ -509,32 +509,51 @@ async function handleRpc(command, args) {
           return { id: node.id, name: node.name };
         }
         case "move": {
-          const node = args.id ? await figma.getNodeByIdAsync(args.id) : figma.currentPage.selection[0];
-          if (!node) return { error: "No node found (provide ID or select a node)" };
-          if (args.x !== undefined) node.x = args.x;
-          if (args.y !== undefined) node.y = args.y;
-          if (args.dx !== undefined) node.x += args.dx;
-          if (args.dy !== undefined) node.y += args.dy;
-          return { id: node.id, x: Math.round(node.x), y: Math.round(node.y) };
+          const nodes = args.id
+            ? [await figma.getNodeByIdAsync(args.id)].filter(Boolean)
+            : [...figma.currentPage.selection];
+          if (nodes.length === 0) return { error: "No node found (provide ID or select a node)" };
+          for (const node of nodes) {
+            if (args.x !== undefined) node.x = args.x;
+            if (args.y !== undefined) node.y = args.y;
+            if (args.dx !== undefined) node.x += args.dx;
+            if (args.dy !== undefined) node.y += args.dy;
+          }
+          return {
+            moved: nodes.length,
+            nodes: nodes.map((node) => ({ id: node.id, x: Math.round(node.x), y: Math.round(node.y) })),
+          };
         }
         case "resize": {
-          const node = args.id ? await figma.getNodeByIdAsync(args.id) : figma.currentPage.selection[0];
-          if (!node) return { error: "No node found (provide ID or select a node)" };
-          node.resize(args.width, args.height);
-          return { id: node.id, width: Math.round(node.width), height: Math.round(node.height) };
+          const nodes = args.id
+            ? [await figma.getNodeByIdAsync(args.id)].filter(Boolean)
+            : [...figma.currentPage.selection];
+          if (nodes.length === 0) return { error: "No node found (provide ID or select a node)" };
+          for (const node of nodes) node.resize(args.width, args.height);
+          return {
+            resized: nodes.length,
+            nodes: nodes.map((node) => ({ id: node.id, width: Math.round(node.width), height: Math.round(node.height) })),
+          };
         }
         case "delete": {
-          const node = args.id ? await figma.getNodeByIdAsync(args.id) : figma.currentPage.selection[0];
-          if (!node) return { error: "No node found (provide ID or select a node)" };
-          const name = node.name;
-          node.remove();
-          return { deleted: name };
+          const nodes = args.id
+            ? [await figma.getNodeByIdAsync(args.id)].filter(Boolean)
+            : [...figma.currentPage.selection];
+          if (nodes.length === 0) return { error: "No node found (provide ID or select a node)" };
+          const names = nodes.map((node) => node.name);
+          for (const node of nodes) node.remove();
+          return { deleted: names.length, names };
         }
         case "clone": {
-          const node = args.id ? await figma.getNodeByIdAsync(args.id) : figma.currentPage.selection[0];
-          if (!node) return { error: "No node found (provide ID or select a node)" };
-          const clone = node.clone();
-          return { id: clone.id, name: clone.name, type: clone.type };
+          const nodes = args.id
+            ? [await figma.getNodeByIdAsync(args.id)].filter(Boolean)
+            : [...figma.currentPage.selection];
+          if (nodes.length === 0) return { error: "No node found (provide ID or select a node)" };
+          const clones = nodes.map((node) => node.clone());
+          return {
+            cloned: clones.length,
+            nodes: clones.map((node) => ({ id: node.id, name: node.name, type: node.type })),
+          };
         }
         case "group": {
           const nodes = [];

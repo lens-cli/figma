@@ -20,4 +20,19 @@ describe("figma rpc contract", () => {
     expect(source).not.toContain('indexOf("const RPC_CODE = `\\n")');
     expect(source).not.toContain('path.join(__dirname, "..", "extractors", "figma.cjs")');
   });
+
+  it("applies selection edits to every selected node", () => {
+    const caseBody = (name: string) => {
+      const start = RPC_CODE.indexOf(`case "${name}": {`);
+      if (start === -1) throw new Error(`case ${name} not found`);
+      const next = RPC_CODE.indexOf('case "', start + 10);
+      return RPC_CODE.slice(start, next === -1 ? undefined : next);
+    };
+
+    for (const name of ["move", "resize", "delete", "clone"]) {
+      const body = caseBody(name);
+      expect(body, name).not.toContain("selection[0]");
+      expect(body, name).toContain("[...figma.currentPage.selection]");
+    }
+  });
 });
