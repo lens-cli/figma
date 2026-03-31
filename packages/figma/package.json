@@ -23,7 +23,7 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
-    "@lens-cli/lens": "^1.1.0",
+    "@lens-cli/lens": "^1.0.1",
     "pngjs": "^7.0.0"
   },
   "devDependencies": {

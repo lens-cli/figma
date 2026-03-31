@@ -54,12 +54,13 @@ const path = require("path");
 const { execFileSync } = require("child_process");
 
 const figmaPkg = require("@lens-cli/figma/package.json");
-if (figmaPkg.dependencies?.["@lens-cli/lens"] !== "^1.1.0") {
+if (figmaPkg.dependencies?.["@lens-cli/lens"] !== "^1.0.1") {
   throw new Error(`unexpected lens dependency: ${JSON.stringify(figmaPkg.dependencies)}`);
 }
 const lensPkg = require("@lens-cli/lens/package.json");
-const [major, minor] = lensPkg.version.split(".").map(Number);
-if (major !== 1 || minor < 1) throw new Error(`lens ${lensPkg.version} does not satisfy ^1.1.0`);
+const [major, minor, patch] = lensPkg.version.split(".").map(Number);
+const satisfies = major === 1 && (minor > 0 || patch >= 1);
+if (!satisfies) throw new Error(`lens ${lensPkg.version} does not satisfy ^1.0.1`);
 console.log(`  PASS  figma depends on @lens-cli/lens ${figmaPkg.dependencies["@lens-cli/lens"]} (installed ${lensPkg.version})`);
 
 const recipes = require("@lens-cli/lens/figma-browser");
