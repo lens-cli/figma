@@ -1,13 +1,11 @@
 #!/usr/bin/env bash
 # Consumer proof for @lens-cli/figma.
 #
-# Packs the lens CLI and the Figma package, installs both into a throwaway
-# consumer with an isolated HOME, and exercises the installed bin. No
-# workspace links and no sibling checkout: this is what npm gives a consumer.
+# Packs the Figma package, installs it into a throwaway consumer, and exercises
+# the installed bin without Lens CLI or workspace links.
 set -euo pipefail
 
 FIGMA_REPO="${FIGMA_REPO:-$(cd "$(dirname "$0")/.." && pwd)}"
-LENS_REPO="${LENS_REPO:-$HOME/Documents/Codebases/lens-cli}"
 WORK="$(mktemp -d /tmp/lens-figma-consumer-XXXXXX)"
 export HOME="$WORK/home"
 mkdir -p "$HOME/.lens"
@@ -19,28 +17,14 @@ cd "$WORK"
 npm init -y >/dev/null
 
 echo "Packing artifacts"
-LENS_TGZ=$(cd "$LENS_REPO" && npm pack --silent --pack-destination "$WORK" | tail -1)
 FIGMA_TGZ=$(cd "$FIGMA_REPO/packages/figma" && npm pack --silent --pack-destination "$WORK" | tail -1)
-[ -f "$WORK/$LENS_TGZ" ] || fail "lens tarball missing"
 [ -f "$WORK/$FIGMA_TGZ" ] || fail "figma tarball missing"
-pass "packed $LENS_TGZ and $FIGMA_TGZ"
+pass "packed $FIGMA_TGZ"
 
 echo "Installing into a clean consumer"
-# The dependency range points at the registry. The override keeps the proof
-# honest without publishing first: npm still resolves and installs the real
-# dependency graph, just from the tarball beside it.
-cat > package.json <<JSON
-{
-  "name": "lens-figma-consumer-proof",
-  "private": true,
-  "overrides": {
-    "@lens-cli/lens": "file:./$LENS_TGZ"
-  }
-}
-JSON
 npm install --silent "./$FIGMA_TGZ" >/dev/null
-[ -d "$WORK/node_modules/@lens-cli/lens" ] || fail "the lens dependency was not installed"
-pass "installed the figma package and its lens dependency"
+[ ! -d "$WORK/node_modules/@lens-cli/lens" ] || fail "the lens dependency was installed"
+pass "installed lens-figma without the Lens CLI"
 
 echo "Bins"
 [ -x "$WORK/node_modules/.bin/lens-figma" ] || fail "lens-figma is not installed"
@@ -54,22 +38,12 @@ const path = require("path");
 const { execFileSync } = require("child_process");
 
 const figmaPkg = require("@lens-cli/figma/package.json");
-if (figmaPkg.dependencies?.["@lens-cli/lens"] !== "^1.0.1") {
-  throw new Error(`unexpected lens dependency: ${JSON.stringify(figmaPkg.dependencies)}`);
-}
-const lensPkg = require("@lens-cli/lens/package.json");
-const [major, minor, patch] = lensPkg.version.split(".").map(Number);
-const satisfies = major === 1 && (minor > 0 || patch >= 1);
-if (!satisfies) throw new Error(`lens ${lensPkg.version} does not satisfy ^1.0.1`);
-console.log(`  PASS  figma depends on @lens-cli/lens ${figmaPkg.dependencies["@lens-cli/lens"]} (installed ${lensPkg.version})`);
-
-const recipes = require("@lens-cli/lens/figma-browser");
-if (!Array.isArray(recipes.RECIPE_NAMES) || recipes.RECIPE_NAMES.length !== 34) {
-  throw new Error(`expected 34 browser recipes, got ${recipes.RECIPE_NAMES?.length}`);
+if (figmaPkg.dependencies?.["@lens-cli/lens"]) {
+  throw new Error(`unexpected Lens CLI dependency: ${figmaPkg.dependencies["@lens-cli/lens"]}`);
 }
 const operations = require("@lens-cli/figma/src/figma/operations.cjs");
 if (typeof operations.createFigmaOperations !== "function") throw new Error("operations did not load");
-console.log("  PASS  the 34 browser recipes come from @lens-cli/lens and the figma operations load");
+console.log("  PASS  operations load with no Lens CLI dependency");
 
 const pluginManifest = path.join(
   path.dirname(require.resolve("@lens-cli/figma/package.json")),
@@ -134,10 +108,10 @@ wait "$SRV" 2>/dev/null || true
 pass "plugin-server starts and listens on its socket"
 
 echo "Argument handling"
-if ./node_modules/.bin/lens-figma tree --tab-id abc >/dev/null 2>&1; then
-  fail "a non-numeric tab id should exit non-zero"
+if ./node_modules/.bin/lens-figma tree --browser >/dev/null 2>&1; then
+  fail "the removed browser transport should exit non-zero"
 fi
-pass "rejects a non-numeric --tab-id"
+pass "rejects the removed browser transport"
 
 echo "Daemon lifecycle"
 ./node_modules/.bin/lens-figma daemon status >/dev/null 2>&1 || fail "daemon status failed"

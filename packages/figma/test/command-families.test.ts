@@ -99,7 +99,6 @@ describe("figma command families", () => {
       runtime: {
         parseCreateOpts: vi.fn(),
         getTransport: vi.fn(),
-        sendLensCommand: vi.fn(),
         sleep: vi.fn(),
         cdpCommand: vi.fn(),
       },
@@ -139,8 +138,6 @@ describe("figma command families", () => {
       },
       exportOps: {
         figmaExport: vi.fn(),
-        figmaCopyProps: vi.fn(),
-        figmaPasteProps: vi.fn(),
       },
     });
     expect(exportResult).toEqual({ ok: true });

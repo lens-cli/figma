@@ -15,8 +15,7 @@ function createAutoDetectTransport(state, deps = {}) {
       return state.transport;
     }
 
-    state.transport = "browser";
-    return state.transport;
+    throw new Error("No Figma transport is available. Start Figma Desktop with CDP or connect the companion plugin.");
   }
 
   return { getTransport };

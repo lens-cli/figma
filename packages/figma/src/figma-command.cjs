@@ -1,12 +1,11 @@
 /**
- * Figma integration — triple transport: CDP + Plugin + browser-native
+ * Figma integration — CDP + Plugin
  *
  * Three paths, zero MCP:
  *   CDP    → Runtime.evaluate → injected RPC → figma.* API  (Figma Desktop)
  *   Plugin → WebSocket → companion plugin → figma.* API     (figma.com + Lens Bridge plugin)
- *   Browser → Lens tools (inspect/click/key) → figma.com UI  (Chrome, fallback)
  *
- * Auto-detects: CDP available? Use it. Plugin connected? Use it. Otherwise browser-native.
+ * Auto-detects CDP or the companion plugin.
  * No MCP, no REST API, no tokens, no costs.
  */
 
@@ -41,7 +40,6 @@ const { createPathTransform } = require("./figma/path/transform.cjs");
 const { createRenderCore } = require("./figma/render/core.cjs");
 const { parseDesignJSX } = require("./figma/render/jsx-parse.cjs");
 const { createTransportState } = require("./figma/transport-state.cjs");
-const { createBrowserTransport } = require("./figma/transports/browser.cjs");
 const { createAutoDetectTransport } = require("./figma/transports/auto-detect.cjs");
 const { createPluginBridgeTransport } = require("./figma/transports/plugin-bridge.cjs");
 const { createCDPTransport } = require("./figma/transports/cdp.cjs");
@@ -49,7 +47,6 @@ const { assertTransportSupports, requiredTransports } = require("./figma/transpo
 
 const state = createTransportState();
 
-const browserTransport = createBrowserTransport(state, { net });
 const pluginBridgeTransport = createPluginBridgeTransport(state, {
   fs,
   net,
@@ -142,20 +139,8 @@ function startPluginWsServer() {
   return pluginBridgeTransport.startPluginWsServer();
 }
 
-function sendLensCommand(toolName, toolArgs = {}, timeout = 10000) {
-  return browserTransport.sendLensCommand(toolName, toolArgs, timeout);
-}
-
-function extractContent(resp) {
-  return browserTransport.extractContent(resp);
-}
-
 async function getTransport() {
   return autoDetectTransport.getTransport();
-}
-
-function sleep(ms) {
-  return new Promise((r) => setTimeout(r, ms));
 }
 
 function formatResult(result, format) {
@@ -172,9 +157,6 @@ const figmaOps = createFigmaOperations({
   os,
   getTransport: () => getTransport(),
   cdpCommand: (...args) => cdpCommand(...args),
-  sendLensCommand: (...args) => sendLensCommand(...args),
-  extractContent,
-  sleep,
   renderCore,
   jsxExport,
   storiesExport,
@@ -222,8 +204,6 @@ const {
   figmaZoomTo,
   figmaSetOpacity,
   figmaExport,
-  figmaCopyProps,
-  figmaPasteProps,
   figmaBatch,
   figmaRender,
   figmaNodeToJsx,
@@ -251,20 +231,17 @@ const {
 // Main CLI entry point
 // ============================================================================
 
-async function runFigmaCommand(args, socketPath, globalOpts = {}) {
-  state.socketPath = socketPath || state.socketPath;
-  state.globalOpts = globalOpts;
+async function runFigmaCommand(args) {
+  if (args.includes("--browser")) {
+    throw new Error("The browser transport was removed. Use Figma Desktop CDP or the companion plugin.");
+  }
 
-  // Allow forcing transport: --cdp, --plugin, or --browser
   if (args.includes("--cdp")) {
     state.transport = "cdp";
     args = args.filter((a) => a !== "--cdp");
   } else if (args.includes("--plugin")) {
     state.transport = "plugin";
     args = args.filter((a) => a !== "--plugin");
-  } else if (args.includes("--browser")) {
-    state.transport = "browser";
-    args = args.filter((a) => a !== "--browser");
   }
 
   const sub = args[0];
@@ -292,9 +269,6 @@ async function runFigmaCommand(args, socketPath, globalOpts = {}) {
         os,
         parseCreateOpts,
         cdpCommand,
-        sendLensCommand,
-        getTransport,
-        sleep,
       },
       readOps: {
         figmaStatus,
@@ -336,8 +310,6 @@ async function runFigmaCommand(args, socketPath, globalOpts = {}) {
       },
       exportOps: {
         figmaExport,
-        figmaCopyProps,
-        figmaPasteProps,
       },
       renderOps: {
         figmaExportJsx,
@@ -405,10 +377,10 @@ async function runFigmaCommand(args, socketPath, globalOpts = {}) {
       switch (sub) {
       case undefined:
       case "help":
-        console.log(`lens-figma — Figma Design CLI (CDP + Plugin + browser-native)
+        console.log(`lens-figma — Figma Design CLI (CDP + Plugin)
 
-  Transport: auto-detects CDP (Desktop) → Plugin (Lens Bridge) → browser (keyboard)
-  Force: --cdp, --plugin, or --browser
+  Transport: auto-detects CDP (Desktop) → Plugin (Lens Bridge)
+  Force: --cdp or --plugin
 
 Reading:
   status                        Connection info + transport mode
@@ -582,15 +554,13 @@ Plugin Bridge (for figma.com):
 
 Advanced:
   eval <code>                   Run JS in Figma context (CDP only)
-  key <combo>                   Raw key press (browser)
   arrange [ids] <grid|row|column> [--gap --cols]
-  copy.props / paste.props      Copy/paste properties (browser only)
 
 Flags:
   --json       Raw JSON output
   --cdp        Force CDP transport
   --plugin     Force plugin transport
-  --browser    Force browser transport`);
+`);
         closeCDP();
         return;
 
@@ -637,7 +607,6 @@ if (
   process.argv[3] === "--worker"
 ) {
   state.isDaemonWorker = true;
-  if (process.env.LENS_SOCKET) state.socketPath = process.env.LENS_SOCKET;
   runDaemonWorker().catch((err) => {
     daemonLog(`Worker crashed: ${err.message}`);
     process.exit(1);

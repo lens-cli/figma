@@ -1,12 +1,8 @@
 const TRANSPORT_SUPPORT = {
-  "copy.props": ["browser"],
-  "paste.props": ["browser"],
-  key: ["browser"],
   eval: ["cdp", "plugin"],
 };
 
 const TRANSPORT_LABELS = {
-  browser: "the browser transport",
   cdp: "CDP",
   plugin: "the plugin transport",
 };
@@ -28,7 +24,7 @@ function assertTransportSupports(sub, transport) {
   const allowed = required.map((entry) => TRANSPORT_LABELS[entry] || entry).join(" or ");
   const current = TRANSPORT_LABELS[transport] || transport;
   throw new Error(
-    `${sub} runs on ${allowed} only. Current transport: ${current}. Use --browser, --cdp or --plugin to pick a transport.`,
+    `${sub} runs on ${allowed} only. Current transport: ${current}. Use --cdp or --plugin to pick a transport.`,
   );
 }
 

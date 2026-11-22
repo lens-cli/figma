@@ -19,8 +19,6 @@ const FIGMA_EXPORT_ANALYSIS_COMMANDS = new Set([
   "component.delete-prop",
   "path.get",
   "path.set",
-  "copy.props",
-  "paste.props",
 ]);
 
 function canHandleFigmaExportAnalysisCommand(sub) {
@@ -31,8 +29,8 @@ async function runFigmaExportAnalysisCommand(ctx) {
   const {
     sub,
     cleanRest,
-    runtime: { parseCreateOpts, getTransport, cdpCommand },
-    exportOps: { figmaExport, figmaCopyProps, figmaPasteProps },
+    runtime: { parseCreateOpts, cdpCommand },
+    exportOps: { figmaExport },
   } = ctx;
 
   switch (sub) {
@@ -127,10 +125,6 @@ async function runFigmaExportAnalysisCommand(ctx) {
       if (!id || !pathData) { console.error("Usage: lens-figma path.set <node-id> <svg-path-data> [--windingRule=NONZERO|EVENODD]"); process.exit(1); }
       return cdpCommand("path-set", { id, path: pathData, windingRule });
     }
-    case "copy.props":
-      return figmaCopyProps();
-    case "paste.props":
-      return figmaPasteProps();
     default:
       return undefined;
   }

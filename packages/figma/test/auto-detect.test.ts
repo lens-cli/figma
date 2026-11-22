@@ -6,7 +6,7 @@ import { createTransportState } from "../src/figma/transport-state.cjs";
 import { createAutoDetectTransport } from "../src/figma/transports/auto-detect.cjs";
 
 describe("figma auto-detect transport", () => {
-  it("prefers cdp over plugin and browser", async () => {
+  it("prefers cdp over plugin", async () => {
     const state = createTransportState();
     state.pluginConnected = true;
 
@@ -29,7 +29,7 @@ describe("figma auto-detect transport", () => {
     await expect(transport.getTransport()).resolves.toBe("plugin");
   });
 
-  it("falls back to browser", async () => {
+  it("requires CDP or the companion plugin", async () => {
     const state = createTransportState();
 
     const transport = createAutoDetectTransport(state, {
@@ -37,6 +37,6 @@ describe("figma auto-detect transport", () => {
       isPluginServerRunning: vi.fn(() => false),
     });
 
-    await expect(transport.getTransport()).resolves.toBe("browser");
+    await expect(transport.getTransport()).rejects.toThrow("No Figma transport is available");
   });
 });

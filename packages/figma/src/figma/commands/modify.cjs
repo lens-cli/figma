@@ -24,7 +24,6 @@ const FIGMA_MODIFY_COMMANDS = new Set([
   "comment.add",
   "zoom",
   "eval",
-  "key",
   "set.radius",
   "set.image",
   "set.effect",
@@ -55,7 +54,7 @@ async function runFigmaModifyCommand(ctx) {
   const {
     sub,
     cleanRest,
-    runtime: { parseCreateOpts, getTransport, sendLensCommand, sleep, cdpCommand },
+    runtime: { parseCreateOpts, cdpCommand },
     modifyOps: {
       figmaSetFill,
       figmaSetStroke,
@@ -148,9 +147,7 @@ async function runFigmaModifyCommand(ctx) {
     case "set.parent": {
       const [id, parentId] = cleanRest;
       if (!id || !parentId) { console.error("Usage: lens-figma set.parent <node-id> <parent-id>"); process.exit(1); }
-      const transport = await getTransport();
-      if (transport !== "browser") return cdpCommand("set.parent", { id, parentId });
-      return "set.parent requires CDP (Figma Desktop). In browser mode, drag layers manually.";
+      return cdpCommand("set.parent", { id, parentId });
     }
     case "component.create": return figmaComponentCreate({ id: cleanRest[0] });
     case "component.detach": return figmaComponentDetach({ id: cleanRest[0] });
@@ -176,12 +173,6 @@ async function runFigmaModifyCommand(ctx) {
       const code = cleanRest.join(" ");
       if (!code) { console.error("Usage: lens-figma eval <code>"); process.exit(1); }
       return figmaEval(code);
-    }
-    case "key": {
-      const keyStr = cleanRest.join(" ");
-      if (!keyStr) { console.error("Usage: lens-figma key <key-combo>"); process.exit(1); }
-      await sendLensCommand("key", { text: keyStr });
-      return `Pressed: ${keyStr}`;
     }
     case "set.radius": {
       const id = cleanRest.find((a) => /^\d+:\d+$/.test(a));

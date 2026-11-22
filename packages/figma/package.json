@@ -1,7 +1,7 @@
 {
   "name": "@lens-cli/figma",
   "version": "0.1.0",
-  "description": "Figma automation for agents over CDP, a companion plugin, or browser UI automation.",
+  "description": "Figma automation for agents over CDP or the companion plugin.",
   "license": "MIT",
   "author": "Isaac Ejeh",
   "bin": {
@@ -23,7 +23,6 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
-    "@lens-cli/lens": "^1.0.1",
     "pngjs": "^7.0.0"
   },
   "devDependencies": {

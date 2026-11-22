@@ -1,6 +1,6 @@
 # @lens-cli/figma
 
-Figma automation for agents, over three transports and no API tokens.
+Figma automation for agents over CDP or the companion plugin, without API tokens.
 
 ```bash
 npm install -g @lens-cli/figma
@@ -13,9 +13,7 @@ lens-figma status
 |---|---|---|
 | CDP | Figma Desktop launched with `--remote-debugging-port=9222` | Full Plugin API |
 | Plugin | Figma in a browser with the companion plugin loaded | Full Plugin API |
-| Browser | The `lens` CLI, its Chrome extension, figma.com open | UI automation |
-
-The transport is detected automatically: CDP first, then a connected plugin, then browser UI automation. Force one with `--cdp`, `--plugin` or `--browser`.
+The transport is detected automatically: CDP first, then a connected plugin. Force one with `--cdp` or `--plugin`.
 
 ### CDP
 
@@ -31,10 +29,6 @@ lens-figma plugin-server
 # In Figma: Plugins → Development → Import plugin from manifest
 # Pick node_modules/@lens-cli/figma/src/figma-plugin/manifest.json
 ```
-
-### Browser
-
-Browser mode drives the Figma UI in Chrome through the `lens` CLI, so it needs the Lens extension attached and a connected host. It covers 34 operations — reads, shape creation, fills, strokes, text, rename, move, resize, grouping, components, comments and zoom. Anything that needs the Plugin API, such as variables or batch, requires CDP or the plugin.
 
 ## Commands
 
@@ -53,7 +47,7 @@ lens-figma rename "Button"           # rename selection
 lens-figma screenshot --out=shot.png # capture the current view
 ```
 
-Read commands accept `--json`. Global flags: `--profile <name>`, `--tab-id <n>`, `--window-id <n>`.
+Read commands accept `--json`.
 
 ## Daemon
 
@@ -69,7 +63,3 @@ lens-figma daemon stop
 ## Requirements
 
 Node 20 or newer, and nothing else. Image comparison runs in-process, so no external binaries are needed.
-
-## Notes on the browser transport
-
-The `lens` dependency is only used when the transport falls back to UI automation. With CDP or the plugin, no browser extension is involved.

@@ -1,5 +1,3 @@
-const { createFigmaBrowserRecipes } = require("@lens-cli/lens/figma-browser");
-
 function rgbToHex(r, g, b) {
   const toHex = (v) => Math.round(v * 255).toString(16).padStart(2, "0");
   return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
@@ -12,9 +10,6 @@ function createFigmaOperations(deps) {
     os,
     getTransport,
     cdpCommand,
-    sendLensCommand,
-    extractContent,
-    sleep,
     renderCore,
     jsxExport,
     storiesExport,
@@ -28,300 +23,203 @@ function createFigmaOperations(deps) {
     daemonWorker,
   } = deps;
 
-  const browserRecipes = createFigmaBrowserRecipes({
-    fs,
-    os,
-    path,
-    sendLensCommand,
-    extractContent,
-    sleep,
-  });
-
   async function figmaStatus() {
-    const transport = await getTransport();
-    if (transport !== "browser") {
-      try {
-        const result = await cdpCommand("status");
-        const tLabel = transport === "plugin" ? "plugin (Lens Bridge)" : "cdp (Plugin API)";
-        return { ...result, transport: tLabel };
-      } catch (err) {
-        return { connected: false, transport, message: err.message };
-      }
-    }
     try {
-      return await browserRecipes.status();
+      const transport = await getTransport();
+      const result = await cdpCommand("status");
+      const tLabel = transport === "plugin" ? "plugin (Lens Bridge)" : "cdp (Plugin API)";
+      return { ...result, transport: tLabel };
     } catch (err) {
-      return { connected: false, transport: "browser", message: err.message };
+      return { connected: false, transport: "unavailable", message: err.message };
     }
   }
 
   async function figmaTree(opts = {}) {
     const transport = await getTransport();
-    if (transport !== "browser") {
-      const treeArgs = { depth: opts.depth || 3 };
-      if (opts.limit) treeArgs.limit = opts.limit;
-      else if (transport === "plugin") treeArgs.limit = 500;
-      return cdpCommand("tree", treeArgs, 120000);
-    }
-    return browserRecipes.tree(opts);
+    const treeArgs = { depth: opts.depth || 3 };
+    if (opts.limit) treeArgs.limit = opts.limit;
+    else if (transport === "plugin") treeArgs.limit = 500;
+    return cdpCommand("tree", treeArgs, 120000);
   }
 
   async function figmaSelection() {
-    const transport = await getTransport();
-    if (transport !== "browser") return cdpCommand("selection");
-    return browserRecipes.selection();
+    await getTransport();
+    return cdpCommand("selection");
   }
 
   async function figmaInspect(nodeId) {
-    const transport = await getTransport();
-    if (transport !== "browser") {
-      if (nodeId) return cdpCommand("get-node", { id: nodeId });
-      return cdpCommand("inspect");
-    }
-    return browserRecipes.inspect();
+    await getTransport();
+    if (nodeId) return cdpCommand("get-node", { id: nodeId });
+    return cdpCommand("inspect");
   }
 
   async function figmaComponents() {
-    const transport = await getTransport();
-    if (transport !== "browser") return cdpCommand("components", {}, 120000);
-    return browserRecipes.components();
+    await getTransport();
+    return cdpCommand("components", {}, 120000);
   }
 
   async function figmaStyles() {
-    const transport = await getTransport();
-    if (transport !== "browser") return cdpCommand("styles");
-    return browserRecipes.styles();
+    await getTransport();
+    return cdpCommand("styles");
   }
 
   async function figmaVariables() {
-    const transport = await getTransport();
-    if (transport !== "browser") return cdpCommand("variables");
-    return browserRecipes.variables();
+    await getTransport();
+    return cdpCommand("variables");
   }
 
   async function figmaPages() {
-    const transport = await getTransport();
-    if (transport !== "browser") return cdpCommand("pages");
-    return browserRecipes.pages();
+    await getTransport();
+    return cdpCommand("pages");
   }
 
   async function figmaFind(opts) {
-    const transport = await getTransport();
-    if (transport !== "browser") return cdpCommand("find", opts);
-    return browserRecipes.find(opts);
+    await getTransport();
+    return cdpCommand("find", opts);
   }
 
   async function figmaScreenshot(opts = {}) {
-    const transport = await getTransport();
-    if (transport !== "browser") {
-      const result = await cdpCommand("screenshot", { id: opts.nodeId, scale: opts.scale || 2 });
-      if (result && result.base64) {
-        const savePath = opts.savePath || path.join(os.tmpdir(), `figma-${Date.now()}.png`);
-        fs.writeFileSync(savePath, Buffer.from(result.base64, "base64"));
-        return { path: savePath };
-      }
-      return result;
+    await getTransport();
+    const result = await cdpCommand("screenshot", { id: opts.nodeId, scale: opts.scale || 2 });
+    if (result && result.base64) {
+      const savePath = opts.savePath || path.join(os.tmpdir(), `figma-${Date.now()}.png`);
+      fs.writeFileSync(savePath, Buffer.from(result.base64, "base64"));
+      return { path: savePath };
     }
-    return browserRecipes.screenshot(opts);
+    return result;
   }
 
   async function figmaCreate(type, opts = {}) {
-    const transport = await getTransport();
-    if (transport !== "browser") return cdpCommand(`create.${type}`, opts);
-    return browserRecipes.create(type, opts);
+    await getTransport();
+    return cdpCommand(`create.${type}`, opts);
   }
 
   async function figmaSetFill(args) {
-    const transport = await getTransport();
-    if (transport !== "browser") return cdpCommand("set.fill", args);
-    return browserRecipes.setFill(args);
+    await getTransport();
+    return cdpCommand("set.fill", args);
   }
 
   async function figmaSetStroke(args) {
-    const transport = await getTransport();
-    if (transport !== "browser") return cdpCommand("set.stroke", args);
-    return browserRecipes.setStroke(args);
+    await getTransport();
+    return cdpCommand("set.stroke", args);
   }
 
   async function figmaSetText(args) {
-    const transport = await getTransport();
-    if (transport !== "browser") return cdpCommand("set.text", args);
-    return browserRecipes.setText(args);
+    await getTransport();
+    return cdpCommand("set.text", args);
   }
 
   async function figmaRename(args) {
-    const transport = await getTransport();
-    if (transport !== "browser") return cdpCommand("rename", args);
-    return browserRecipes.rename(args);
+    await getTransport();
+    return cdpCommand("rename", args);
   }
 
   async function figmaMove(args) {
-    const transport = await getTransport();
-    if (transport !== "browser") return cdpCommand("move", args);
-    return browserRecipes.move(args);
+    await getTransport();
+    return cdpCommand("move", args);
   }
 
   async function figmaResize(args) {
-    const transport = await getTransport();
-    if (transport !== "browser") return cdpCommand("resize", args);
-    return browserRecipes.resize(args);
+    await getTransport();
+    return cdpCommand("resize", args);
   }
 
   async function figmaDelete(args) {
-    const transport = await getTransport();
-    if (transport !== "browser") return cdpCommand("delete", args);
-    return browserRecipes.delete(args);
+    await getTransport();
+    return cdpCommand("delete", args);
   }
 
   async function figmaClone(args) {
-    const transport = await getTransport();
-    if (transport !== "browser") return cdpCommand("clone", args);
-    return browserRecipes.clone(args);
+    await getTransport();
+    return cdpCommand("clone", args);
   }
 
   async function figmaGroup(args) {
-    const transport = await getTransport();
-    if (transport !== "browser") {
-      if (!Array.isArray(args.ids) || args.ids.length === 0) {
-        throw new Error("group needs node ids on CDP or the plugin. In browser mode it groups the selection.");
-      }
-      return cdpCommand("group", args);
-    }
-    return browserRecipes.group(args);
+    await getTransport();
+    if (!Array.isArray(args.ids) || args.ids.length === 0) throw new Error("group requires node ids.");
+    return cdpCommand("group", args);
   }
 
   async function figmaUngroup(args) {
-    const transport = await getTransport();
-    if (transport !== "browser") {
-      if (!args.id) {
-        throw new Error("ungroup needs a node id on CDP or the plugin. In browser mode it ungroups the selection.");
-      }
-      return cdpCommand("ungroup", args);
-    }
-    return browserRecipes.ungroup(args);
+    await getTransport();
+    if (!args.id) throw new Error("ungroup requires a node id.");
+    return cdpCommand("ungroup", args);
   }
 
   async function figmaFlatten(args) {
-    const transport = await getTransport();
-    if (transport !== "browser") {
-      if (!Array.isArray(args.ids) || args.ids.length === 0) {
-        throw new Error("flatten needs node ids on CDP or the plugin. In browser mode it flattens the selection.");
-      }
-      return cdpCommand("flatten", args);
-    }
-    return browserRecipes.flatten(args);
+    await getTransport();
+    if (!Array.isArray(args.ids) || args.ids.length === 0) throw new Error("flatten requires node ids.");
+    return cdpCommand("flatten", args);
   }
 
   async function figmaSelect(args) {
-    const transport = await getTransport();
-    if (transport !== "browser") {
-      if (args.ids) return cdpCommand("select", args);
-      if (args.name) {
-        const found = await cdpCommand("find", { name: args.name, limit: 50 });
-        if (Array.isArray(found) && found.length > 0) {
-          const ids = found.map((n) => n.id);
-          await cdpCommand("select", { ids });
-          return { selected: found.length, nodes: found };
-        }
-        return { selected: 0, message: `No nodes found matching "${args.name}"` };
+    await getTransport();
+    if (args.ids) return cdpCommand("select", args);
+    if (args.name) {
+      const found = await cdpCommand("find", { name: args.name, limit: 50 });
+      if (Array.isArray(found) && found.length > 0) {
+        const ids = found.map((n) => n.id);
+        await cdpCommand("select", { ids });
+        return { selected: found.length, nodes: found };
       }
+      return { selected: 0, message: `No nodes found matching "${args.name}"` };
     }
-    return browserRecipes.select(args);
+    throw new Error("select requires node ids or a name.");
   }
 
   async function figmaSetPage(args) {
-    const transport = await getTransport();
-    if (transport !== "browser") return cdpCommand("set.page", args);
-    return browserRecipes.setPage(args);
+    await getTransport();
+    return cdpCommand("set.page", args);
   }
 
   async function figmaCommentsList() {
-    const transport = await getTransport();
-    if (transport !== "browser") return cdpCommand("comments.list");
-    return browserRecipes.commentsList();
+    await getTransport();
+    return cdpCommand("comments.list");
   }
 
   async function figmaCommentsAdd(args) {
-    const transport = await getTransport();
-    if (transport !== "browser") return cdpCommand("comments.add", args);
-    return browserRecipes.commentsAdd(args);
+    await getTransport();
+    return cdpCommand("comments.add", args);
   }
 
   async function figmaComponentCreate(args) {
-    const transport = await getTransport();
-    if (transport !== "browser") {
-      if (!args.id) {
-        throw new Error("component.create needs a node id on CDP or the plugin. In browser mode it uses the selection.");
-      }
-      return cdpCommand("component.create", args);
-    }
-    return browserRecipes.componentCreate(args);
+    await getTransport();
+    if (!args.id) throw new Error("component.create requires a node id.");
+    return cdpCommand("component.create", args);
   }
 
   async function figmaComponentDetach(args) {
-    const transport = await getTransport();
-    if (transport !== "browser") {
-      if (!args.id) {
-        throw new Error("component.detach needs a node id on CDP or the plugin. In browser mode it uses the selection.");
-      }
-      return cdpCommand("component.detach", args);
-    }
-    return browserRecipes.componentDetach(args);
+    await getTransport();
+    if (!args.id) throw new Error("component.detach requires a node id.");
+    return cdpCommand("component.detach", args);
   }
 
   async function figmaAutoLayout(args) {
-    const transport = await getTransport();
-    if (transport !== "browser") {
-      if (!args.id) {
-        throw new Error("autolayout needs a node id on CDP or the plugin. In browser mode it uses the selection.");
-      }
-      return cdpCommand("autolayout", args);
-    }
-    return browserRecipes.autoLayout(args);
+    await getTransport();
+    if (!args.id) throw new Error("autolayout requires a node id.");
+    return cdpCommand("autolayout", args);
   }
 
   async function figmaEval(code) {
-    const transport = await getTransport();
-    if (transport === "browser") throw new Error("eval requires CDP or plugin transport.");
+    await getTransport();
     return cdpCommand("eval", { code });
   }
 
   async function figmaZoomTo(args) {
-    const transport = await getTransport();
-    if (transport !== "browser") {
-      if (args.id) return cdpCommand("zoom-to", args);
-      throw new Error("zoom <level> is browser-only. On CDP or the plugin, zoom to a node: zoom <node-id>.");
-    }
-    return browserRecipes.zoomTo(args);
+    await getTransport();
+    if (!args.id) throw new Error("zoom requires a node id.");
+    return cdpCommand("zoom-to", args);
   }
 
   async function figmaSetOpacity(args) {
-    const transport = await getTransport();
-    if (transport !== "browser") return cdpCommand("set.opacity", args);
-    return browserRecipes.setOpacity(args);
+    await getTransport();
+    return cdpCommand("set.opacity", args);
   }
 
   async function figmaExport(args = {}) {
-    const transport = await getTransport();
-    if (transport !== "browser") {
-      if (!args.id) {
-        throw new Error("export needs a node id on CDP or the plugin. Use export.selection to export the selection.");
-      }
-      return cdpCommand("export-node", { id: args.id, format: args.format, scale: args.scale });
-    }
-    return browserRecipes.exportDialog();
-  }
-
-  async function figmaCopyProps() {
-    const transport = await getTransport();
-    if (transport !== "browser") throw new Error("copy.props requires the browser transport.");
-    return browserRecipes.copyProps();
-  }
-
-  async function figmaPasteProps() {
-    const transport = await getTransport();
-    if (transport !== "browser") throw new Error("paste.props requires the browser transport.");
-    return browserRecipes.pasteProps();
+    await getTransport();
+    if (!args.id) throw new Error("export requires a node id. Use export.selection to export the selection.");
+    return cdpCommand("export-node", { id: args.id, format: args.format, scale: args.scale });
   }
 
   async function figmaBatch(commands) {
@@ -455,8 +353,6 @@ function createFigmaOperations(deps) {
     figmaZoomTo,
     figmaSetOpacity,
     figmaExport,
-    figmaCopyProps,
-    figmaPasteProps,
     figmaBatch,
     figmaRender,
     figmaNodeToJsx,

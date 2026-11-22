@@ -10,8 +10,8 @@ afterEach(() => {
 });
 
 describe("figma daemon process controller", () => {
-  it("spawns the detached worker with the active socket path", async () => {
-    const state = createTransportState({ socketPath: "/tmp/lens.sock" });
+  it("spawns the detached worker with its inherited environment", async () => {
+    const state = createTransportState();
     const unref = vi.fn();
     const spawn = vi.fn(() => ({ unref }));
     const isDaemonRunning = vi.fn();
@@ -31,7 +31,7 @@ describe("figma daemon process controller", () => {
       expect.objectContaining({
         detached: true,
         stdio: "ignore",
-        env: expect.objectContaining({ FOO: "bar", LENS_SOCKET: "/tmp/lens.sock" }),
+        env: expect.objectContaining({ FOO: "bar" }),
       })
     );
     expect(unref).toHaveBeenCalled();

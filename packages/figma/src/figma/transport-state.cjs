@@ -1,4 +1,3 @@
-const { resolveSocketPath } = require("@lens-cli/lens/client");
 const {
   cleanupEndpoint,
   getFigmaDaemonEndpoint,
@@ -9,8 +8,6 @@ const {
 
 function createTransportState(overrides = {}) {
   return {
-    socketPath: overrides.socketPath || resolveSocketPath(),
-    globalOpts: overrides.globalOpts || {},
     transport: overrides.transport || null,
     isDaemonWorker: overrides.isDaemonWorker || false,
 

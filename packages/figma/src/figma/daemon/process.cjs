@@ -8,7 +8,7 @@ function createDaemonProcessController(state, deps = {}) {
     const child = spawn(processRef.execPath, [filename, "daemon", "--worker"], {
       detached: true,
       stdio: "ignore",
-      env: { ...processRef.env, LENS_SOCKET: state.socketPath },
+      env: { ...processRef.env },
     });
     child.unref();
     return new Promise((resolve) => {
