@@ -15,7 +15,7 @@ Lens Figma needs Node 20 or newer and nothing else. Image comparison runs in-pro
 
 ## Transports
 
-Lens Figma speaks to Figma through a transport. It detects **CDP first**, then a connected **plugin**.
+Lens Figma needs a live connection to a running Figma editor to use its Plugin API. There are two ways to connect — CDP to Figma Desktop, or a local bridge to the companion plugin running inside Figma. Lens Figma detects **CDP first**, then a connected **plugin**.
 
 | Transport | Needs | Access |
 |---|---|---|
