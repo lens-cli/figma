@@ -2,20 +2,22 @@
 
 Figma automation for agents over CDP or the companion plugin, without API tokens.
 
-Lens Figma is a standalone command-line tool. It does not need Lens CLI, the Chrome extension, or a Figma API token. It talks to the Plugin API on the Figma instance already running on your machine, and works with any agent harness that can run shell commands.
+Lens Figma is a standalone command-line tool. It doesn't require Lens CLI, the Chrome extension, or a Figma API token. It connects to the Figma instance already running on your machine and exposes the Plugin API to any agent harness that can run shell commands.
 
 ## Why Lens Figma
 
-Figma's own MCP server is metered by plan and seat: 20 read calls a month on Starter/View/Collab seats, 200–600 a day on Dev seats, and up to 5,000–10,000 a day on Full seats, as of Figma's current docs. Its remote write tool is in beta and slated to become usage-based paid, and REST-based alternatives need a personal access token and inherit Figma's REST rate limits.
+Figma's own MCP server has read-call limits based on plan and seat: 20 per month for Starter, View, and Collab seats; 200–600 per day for Dev seats; and 5,000–10,000 per day for Full seats, depending on the plan. Figma's newer write-to-canvas tool is currently in beta and slated to become paid, with usage-based pricing planned.
+
+On the other hand, REST-based alternatives need a personal access token that inherits Figma's REST rate limits.
 
 Lens Figma takes a different route. It runs on your machine against the Plugin API in the Figma file you already have open:
 
-- **No MCP server or per-call MCP quota.** Drive it directly from any agent that can run shell commands — Claude Code, Codex, Gemini CLI, or your own loop.
-- **No Figma API token.** No personal access token and no REST rate limits.
+- **No MCP server or per-call MCP quota.** Drive it directly from any agent that can run shell commands: Claude Code, Codex, Gemini CLI, or your own loop.
+- **No Figma API token.** No personal access token, no REST API authentication, and no REST API rate limits.
 - **Read and write.** Inspect nodes and variables, create frames, components, and text, edit styles and layout, manage comments and connectors, export SVG/PNG/JSX, lint and diff.
-- **Your open file.** CDP to Figma Desktop or the companion plugin in Figma; both have full Plugin API access.
+- **Your open file.** Connect over CDP to Figma Desktop or use the companion plugin in Figma. Both expose the full Plugin API.
 
-Figma's MCP server is evolving quickly. Check [Figma's MCP FAQ](https://help.figma.com/hc/en-us/articles/39252411778583-Figma-MCP-server-FAQs) and [tool reference](https://help.figma.com/hc/en-us/articles/42495147242903-Tools-and-example-prompts) for current limits, and [REST API rate limits](https://developers.figma.com/docs/rest-api/rate-limits/) for token-based workflows.
+Figma's MCP server is evolving quickly. Check the [Figma MCP FAQ](https://help.figma.com/hc/en-us/articles/39252411778583-Figma-MCP-server-FAQs) and [tool reference](https://developers.figma.com/docs/figma-mcp-server/tools-and-prompts/) for current capabilities and limits, and [REST API rate limits](https://developers.figma.com/docs/rest-api/rate-limits/) for token-based workflows.
 
 ## Install
 
