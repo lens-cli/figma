@@ -1,6 +1,6 @@
 # Lens Figma
 
-Figma automation for agents over CDP or the companion plugin, without API tokens.
+Free and open-source Figma automation for agents over CDP or the companion plugin, without API tokens.
 
 Lens Figma is a standalone command-line tool. It doesn't require Lens CLI, the Chrome extension, or a Figma API token. It connects to the Figma instance already running on your machine and exposes the Plugin API to any agent harness that can run shell commands.
 
@@ -159,6 +159,14 @@ Run several commands in one call with `lens-figma batch` (inline JSON or `--file
 - For the plugin transport, `lens-figma plugin-status` tells you whether the plugin has connected to the local server.
 - If the CDP daemon gets stuck, try `lens-figma daemon logs` and then `lens-figma daemon stop`.
 - `LENS_FIGMA_PLUGIN_PORT` and `LENS_FIGMA_PLUGIN_HOST` change the plugin server bind address (default `127.0.0.1:18412`).
+
+## Agent skill
+
+`SKILL.md` ships in this package with the agent-facing workflow. To install it as a skill for Claude Code (or another harness that reads skill directories):
+
+```bash
+cp "$(npm root -g)/@lens-cli/figma/SKILL.md" ~/.claude/skills/lens-figma.md
+```
 
 ## Development
 
