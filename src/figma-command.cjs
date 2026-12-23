@@ -524,7 +524,7 @@ Diff:
   diff.preview <id> --props    Preview property changes
   diff.patch <id1> <id2>       Create unified patch between nodes [--out=f]
   diff.apply <patch> [--dry-run] Apply patch file to Figma [--force]
-  diff.pixels <id1> <id2>      Visual pixel diff via ImageMagick [--out=f --metric=AE]
+  diff.pixels <id1> <id2>      Visual pixel diff, in-process [--out=f --metric=AE]
   diff.code <id1> <id2>        JSX code diff between nodes [--out=f]
 
 Code Generation:
@@ -553,7 +553,7 @@ Plugin Bridge (for figma.com):
   plugin-status                 Check if plugin is connected
 
 Advanced:
-  eval <code>                   Run JS in Figma context (CDP only)
+  eval <code>                   Run JS in Figma context
   arrange [ids] <grid|row|column> [--gap --cols]
 
 Flags:
