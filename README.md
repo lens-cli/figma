@@ -43,7 +43,9 @@ Start the bridge server:
 lens-figma plugin-server
 ```
 
-In Figma, choose **Plugins → Development → Import plugin from manifest** and select `src/figma-plugin/manifest.json` from this package (for a global install, find the package with `npm root -g` and use `<global-root>/@lens-cli/figma/src/figma-plugin/manifest.json`). Run the plugin from the Figma **Plugins** menu, then check it:
+In Figma, choose **Plugins → Development → Import plugin from manifest** and select `src/figma-plugin/manifest.json` from this package (for a global install, find the package with `npm root -g` and use `<global-root>/@lens-cli/figma/src/figma-plugin/manifest.json`). The companion plugin is **not published to the Figma Community yet**. You load it locally from the manifest as a development plugin; publishing it to Figma so it can be installed directly in Figma is planned.
+
+Run the plugin from the Figma **Plugins** menu, then check it:
 
 ```bash
 lens-figma plugin-status
@@ -131,6 +133,7 @@ Run several commands in one call with `lens-figma batch` (inline JSON or `--file
 ## Limits
 
 - **Figma has to be running.** CDP needs Figma Desktop started with `--remote-debugging-port=9222`; the plugin transport needs the companion plugin running in the open Figma file.
+- **Not on the Figma Community yet.** The companion plugin ships inside this package and is loaded from its manifest as a development plugin. Publishing it to Figma so it can be installed directly in Figma (including the browser editor) is planned.
 - **Edits are live.** Commands operate on the currently open file and selection. There is no undo wrapper beyond Figma's own history and the `diff.apply --dry-run` preview.
 - **Node IDs matter.** Use IDs like `1:23`; many commands fall back to the current selection when an ID is optional.
 - **Transport differences are explicit.** If a command is unavailable on the connected transport, it reports which transports it supports; pass `--cdp` or `--plugin`.
