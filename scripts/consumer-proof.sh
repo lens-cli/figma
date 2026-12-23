@@ -2,7 +2,7 @@
 # Consumer proof for @lens-cli/figma.
 #
 # Packs the Figma package, installs it into a throwaway consumer, and exercises
-# the installed bin without Lens CLI or workspace links.
+# the installed bin without Lens CLI or local workspace links.
 set -euo pipefail
 
 FIGMA_REPO="${FIGMA_REPO:-$(cd "$(dirname "$0")/.." && pwd)}"
@@ -17,7 +17,7 @@ cd "$WORK"
 npm init -y >/dev/null
 
 echo "Packing artifacts"
-FIGMA_TGZ=$(cd "$FIGMA_REPO/packages/figma" && npm pack --silent --pack-destination "$WORK" | tail -1)
+FIGMA_TGZ=$(cd "$FIGMA_REPO" && npm pack --silent --pack-destination "$WORK" | tail -1)
 [ -f "$WORK/$FIGMA_TGZ" ] || fail "figma tarball missing"
 pass "packed $FIGMA_TGZ"
 
