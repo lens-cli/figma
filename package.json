@@ -1,7 +1,17 @@
 {
   "name": "lens-figma-workspace",
   "private": true,
-  "workspaces": ["packages/*"],
-  "engines": { "node": ">=20" },
-  "scripts": { "test": "npm test --workspaces --if-present" }
+  "workspaces": [
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "npm test --workspaces --if-present"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lens-cli/figma.git"
+  }
 }

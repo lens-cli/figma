@@ -4,6 +4,14 @@
   "description": "Figma automation for agents over CDP or the companion plugin.",
   "license": "MIT",
   "author": "Isaac Ejeh",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lens-cli/figma.git"
+  },
+  "homepage": "https://lenscli.com/figma",
+  "bugs": {
+    "url": "https://github.com/lens-cli/figma/issues"
+  },
   "bin": {
     "lens-figma": "src/cli.cjs"
   },

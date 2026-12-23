@@ -1,4 +1,4 @@
-# lens-figma
+# Lens Figma
 
 Figma automation for agents, in one package.
 

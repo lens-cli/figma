@@ -53,9 +53,9 @@ describe("plugin transport never falls back to browser shortcuts", () => {
     await expect(ops.figmaGroup({})).rejects.toThrow("group requires node ids");
     await expect(ops.figmaUngroup({})).rejects.toThrow("ungroup requires a node id");
     await expect(ops.figmaFlatten({})).rejects.toThrow("flatten requires node ids");
-    await expect(ops.figmaComponentCreate({})).rejects.toThrow("component.create needs a node id");
-    await expect(ops.figmaComponentDetach({})).rejects.toThrow("component.detach needs a node id");
-    await expect(ops.figmaAutoLayout({})).rejects.toThrow("autolayout needs a node id");
+    await expect(ops.figmaComponentCreate({})).rejects.toThrow("component.create requires a node id");
+    await expect(ops.figmaComponentDetach({})).rejects.toThrow("component.detach requires a node id");
+    await expect(ops.figmaAutoLayout({})).rejects.toThrow("autolayout requires a node id");
   });
 
   it("requires node ids for zoom and export", async () => {
