@@ -5,6 +5,15 @@ function canHandleFigmaLifecycleCommand(sub) {
   return FIGMA_LIFECYCLE_COMMANDS.has(sub);
 }
 
+function writeHint(message) {
+  process.stderr.write(`${message}\n`);
+}
+
+function writeUsageError(message, hint) {
+  console.error(message);
+  writeHint(hint);
+}
+
 async function runFigmaLifecycleCommand(ctx) {
   const {
     sub,
@@ -29,6 +38,7 @@ async function runFigmaLifecycleCommand(ctx) {
         if (isDaemonRunning()) {
           const info = getDaemonInfo();
           console.log(`Daemon already running (PID ${info.pid})`);
+          writeHint("Next: lens-figma status (then lens-figma tree 2)");
           return TERMINAL;
         }
         console.log("Starting Figma daemon...");
@@ -36,9 +46,10 @@ async function runFigmaLifecycleCommand(ctx) {
         if (started) {
           const info = getDaemonInfo();
           console.log(`Daemon started (PID ${info.pid})\nSocket: ${state.figmaDaemonSock}`);
+          writeHint("Next: lens-figma status (then lens-figma tree 2)");
         } else {
           console.error(`Failed to start daemon. Check logs: ${state.figmaDaemonLog}`);
-          process.stderr.write("Next: lens-figma daemon logs (then retry lens-figma daemon start)\n");
+          writeHint("Next: lens-figma daemon logs (then retry lens-figma daemon start)");
           process.exit(1);
         }
         return TERMINAL;
@@ -46,13 +57,16 @@ async function runFigmaLifecycleCommand(ctx) {
       case "stop":
         if (stopDaemon()) console.log("Daemon stopped.");
         else console.log("No daemon running.");
+        writeHint("Restart with: lens-figma daemon start");
         return TERMINAL;
       case "status":
         if (isDaemonRunning()) {
           const info = getDaemonInfo();
           console.log(`Daemon running (PID ${info.pid})\nSocket: ${info.socket}\nLog: ${info.log}`);
+          writeHint("Next: lens-figma tree 2 (or lens-figma status)");
         } else {
           console.log("Daemon not running.");
+          writeHint("Next: lens-figma daemon start (or lens-figma plugin-server)");
         }
         return TERMINAL;
       case "logs": {
@@ -63,19 +77,21 @@ async function runFigmaLifecycleCommand(ctx) {
         } catch {
           console.log("No daemon logs found.");
         }
+        writeHint("Next: lens-figma daemon status");
         return TERMINAL;
       }
       default:
-        console.error("Usage: lens-figma daemon <start|stop|status|logs>");
-        process.stderr.write("Run: lens-figma help (all commands)\n");
+        writeUsageError(
+          "Usage: lens-figma daemon <start|stop|status|logs>",
+          "Next: lens-figma daemon status (or lens-figma help)"
+        );
         process.exit(1);
     }
   }
 
   if (sub === "plugin-server") {
     if (cleanRest.length > 0) {
-      console.error("Usage: lens-figma plugin-server");
-      process.stderr.write("Run: lens-figma help (all commands)\n");
+      writeUsageError("Usage: lens-figma plugin-server", "Run: lens-figma help (list all commands)");
       process.exit(1);
     }
     try {
@@ -101,9 +117,10 @@ async function runFigmaLifecycleCommand(ctx) {
           resolve();
         });
       });
+      writeHint("Next: lens-figma plugin-status (or lens-figma daemon start)");
     } catch (error) {
       console.error(`Failed to start plugin server: ${error.message}`);
-      process.stderr.write("Next: lens-figma plugin-status (or check that port 3847 is free and retry)\n");
+      writeHint("Next: lens-figma plugin-status (or check that port 3847 is free and retry)");
       process.exit(1);
     }
     return TERMINAL;
@@ -111,12 +128,12 @@ async function runFigmaLifecycleCommand(ctx) {
 
   if (sub === "plugin-status") {
     if (cleanRest.length > 0) {
-      console.error("Usage: lens-figma plugin-status");
-      process.stderr.write("Run: lens-figma help (all commands)\n");
+      writeUsageError("Usage: lens-figma plugin-status", "Run: lens-figma help (list all commands)");
       process.exit(1);
     }
     if (state.pluginConnected) {
       console.log(`Plugin connected via ws://${state.pluginWsHost}:${state.pluginWsPort}`);
+      writeHint("Next: lens-figma tree 2 (or lens-figma status)");
       return TERMINAL;
     }
     if (isPluginServerRunning()) {
@@ -124,6 +141,9 @@ async function runFigmaLifecycleCommand(ctx) {
         const result = await pluginServerSend("status", {}, 5000);
         console.log(`Plugin server running. Connected: ${result.connected ? "yes" : "no"}`);
         if (result.fileName) console.log(`File: ${result.fileName}`);
+        writeHint(result.connected
+          ? "Next: lens-figma tree 2 (or lens-figma status)"
+          : "Next: open Figma → Plugins → Development → Lens Bridge (or check: lens-figma plugin-server)");
       } catch (error) {
         if (
           typeof state.cleanupEndpoint === "function" &&
@@ -133,15 +153,18 @@ async function runFigmaLifecycleCommand(ctx) {
           console.log("Plugin not connected.");
           console.log("Start server: lens-figma plugin-server");
           console.log("Then open 'Lens Bridge' plugin in Figma.");
+          writeHint("Next: lens-figma plugin-server (then Figma → Plugins → Development → Lens Bridge)");
           return TERMINAL;
         }
         console.log(`Plugin server running but: ${error.message}`);
+        writeHint("Next: lens-figma plugin-server (or retry lens-figma plugin-status)");
       }
       return TERMINAL;
     }
     console.log("Plugin not connected.");
     console.log("Start server: lens-figma plugin-server");
     console.log("Then open 'Lens Bridge' plugin in Figma.");
+    writeHint("Next: lens-figma plugin-server (then Figma → Plugins → Development → Lens Bridge)");
     return TERMINAL;
   }
 

@@ -363,7 +363,6 @@ async function runFigmaCommand(args) {
     } else if (canHandleFigmaLifecycleCommand(sub)) {
       result = await runFigmaLifecycleCommand(commandContext);
       if (result === FIGMA_LIFECYCLE_TERMINAL) {
-        emitHint(successHint(sub, cleanRest, null));
         closeCDP();
         return;
       }
