@@ -19,4 +19,14 @@ describe("lens-figma feedback hints", () => {
   it("points a missing node at tree/find", () => {
     expect(errorHint("inspect", ["1:2"], "Node not found: 1:2")).toContain("lens-figma tree 3");
   });
+
+  it("reads selection results from the RPC array shape", () => {
+    expect(successHint("selection", [], [{ id: "1:2", name: "Card" }] as never)).toContain("lens-figma inspect 1:2");
+    expect(successHint("selection", [], [] as never)).toContain("Nothing selected");
+  });
+
+  it("gives daemon lifecycle actions the right next step", () => {
+    expect(successHint("daemon", ["start"], null as never)).toContain("lens-figma status");
+    expect(successHint("daemon", ["stop"], null as never)).toContain("lens-figma daemon start");
+  });
 });

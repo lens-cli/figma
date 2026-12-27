@@ -1,6 +1,11 @@
 "use strict";
 
 function firstNodeId(result, rest) {
+  if (Array.isArray(result) && result.length > 0) {
+    const first = result[0];
+    if (typeof first === "string") return first;
+    if (first && typeof first === "object") return first.id || first.nodeId || "<node-id>";
+  }
   if (result && typeof result === "object") {
     if (result.id) return result.id;
     if (result.nodeId) return result.nodeId;
@@ -29,10 +34,14 @@ function successHint(sub, rest, result) {
       return "Next: lens-figma tree 2 (see page structure) or lens-figma pages. If not connected, open Figma Desktop or run lens-figma plugin-server and open Lens Bridge in Figma.";
     case "tree":
       return "Next: lens-figma inspect " + id + " (pick an id from the tree above) or lens-figma find <name>";
-    case "selection":
-      return result && result.id
-        ? "Next: lens-figma inspect " + id + " (or screenshot " + id + ")"
+    case "selection": {
+      const selected = Array.isArray(result) ? result : result && result.id ? [result] : [];
+      const first = selected[0];
+      const firstId = typeof first === "string" ? first : first && first.id;
+      return firstId
+        ? "Next: lens-figma inspect " + firstId + " (or screenshot " + firstId + ")"
         : "Nothing selected. Select a node in Figma, or search: lens-figma find <name>";
+    }
     case "inspect":
       return "Next: lens-figma screenshot " + id + " (verify visually) or modify: lens-figma set.fill " + id + " #hex";
     case "components":
@@ -125,11 +134,17 @@ function successHint(sub, rest, result) {
     case "connector.get":
     case "connector.list":
       return "Next: lens-figma connector.list (or inspect " + id + ")";
-    case "daemon":
+    case "daemon": {
+      const action = (rest || [])[0];
+      if (action === "start") return "Next: lens-figma status (then lens-figma tree 2)";
+      if (action === "stop") return "Restart with: lens-figma daemon start";
+      if (action === "logs") return "Next: lens-figma daemon status";
+      return "Next: lens-figma status (or lens-figma tree 2)";
+    }
     case "plugin-status": {
       const text = JSON.stringify(result || "");
-      if (sub === "plugin-status" || /not running|not connected|false/i.test(text)) {
-        return "Next: lens-figma plugin-server (then Figma → Plugins → Development → Lens Bridge) or lens-figma daemon start";
+      if (/not running|not connected|false/i.test(text)) {
+        return "Next: lens-figma plugin-server (then Figma → Plugins → Development → Lens Bridge)";
       }
       return "Next: lens-figma tree 2 (or lens-figma status)";
     }

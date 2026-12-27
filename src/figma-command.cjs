@@ -363,9 +363,17 @@ async function runFigmaCommand(args) {
     } else if (canHandleFigmaLifecycleCommand(sub)) {
       result = await runFigmaLifecycleCommand(commandContext);
       if (result === FIGMA_LIFECYCLE_TERMINAL) {
+        emitHint(successHint(sub, cleanRest, null));
         closeCDP();
         return;
       }
+    }
+
+    if (result && typeof result === "object" && !Array.isArray(result) && typeof result.error === "string" && result.error) {
+      console.error(`Error: ${result.error}`);
+      emitHint(errorHint(sub, cleanRest, result.error));
+      closeCDP();
+      process.exit(1);
     }
 
     if (sub === "screenshot" && result && result.path) {
@@ -568,6 +576,7 @@ Flags:
 
       default:
         console.error(`Unknown figma command: ${sub}\nRun 'lens-figma help' for usage.`);
+        emitHint("Next: lens-figma help (list all commands)");
         process.exit(1);
     }
     }
