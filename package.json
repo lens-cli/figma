@@ -1,6 +1,6 @@
 {
   "name": "@lens-cli/figma",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "description": "Figma automation for agents over CDP or the companion plugin.",
   "license": "MIT",
   "author": "Isaac Ejeh",
@@ -36,5 +36,21 @@
   },
   "devDependencies": {
     "vitest": "^3.0.0"
-  }
+  },
+  "keywords": [
+    "figma",
+    "figma-automation",
+    "figma-cli",
+    "figma-plugin",
+    "figma-api",
+    "design-automation",
+    "design-system",
+    "design-tokens",
+    "ai-agents",
+    "agent-tools",
+    "cli",
+    "cdp",
+    "open-source",
+    "lens"
+  ]
 }
