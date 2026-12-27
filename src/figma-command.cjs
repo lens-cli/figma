@@ -44,6 +44,7 @@ const { createAutoDetectTransport } = require("./figma/transports/auto-detect.cj
 const { createPluginBridgeTransport } = require("./figma/transports/plugin-bridge.cjs");
 const { createCDPTransport } = require("./figma/transports/cdp.cjs");
 const { assertTransportSupports, requiredTransports } = require("./figma/transport-support.cjs");
+const { successHint, errorHint } = require("./figma/feedback.cjs");
 
 const state = createTransportState();
 
@@ -369,6 +370,7 @@ async function runFigmaCommand(args) {
 
     if (sub === "screenshot" && result && result.path) {
       console.log(result.path);
+      emitHint(successHint(sub, cleanRest, result));
       closeCDP();
       return;
     }
@@ -571,12 +573,18 @@ Flags:
     }
 
     console.log(formatResult(result, json ? "json" : "pretty"));
+    emitHint(successHint(sub, cleanRest, result));
     closeCDP();
   } catch (err) {
     closeCDP();
     console.error(`Error: ${err.message}`);
+    emitHint(errorHint(sub, cleanRest, err.message));
     process.exit(1);
   }
+}
+
+function emitHint(message) {
+  if (message) process.stderr.write(`${message}\n`);
 }
 
 function parseCreateOpts(rest) {
