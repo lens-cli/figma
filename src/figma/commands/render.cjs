@@ -19,7 +19,6 @@ async function runFigmaRenderCommand(ctx) {
       if (!nodeId) {
         console.error("Usage: lens-figma export.jsx <node-id> [--out=file.jsx]");
         process.stderr.write("Run: lens-figma help (list all commands)\n");
-        process.stderr.write("Run: lens-figma help (list all commands)\n");
       process.exit(1);
       }
       const jsx = await figmaExportJsx(nodeId);
@@ -63,7 +62,6 @@ async function runFigmaRenderCommand(ctx) {
       const commands = JSON.parse(input);
       if (!Array.isArray(commands)) {
         console.error("Batch input must be a JSON array of {command, args, ref?}");
-        process.stderr.write("Run: lens-figma help (list all commands)\n");
         process.stderr.write("Run: lens-figma help (list all commands)\n");
       process.exit(1);
       }

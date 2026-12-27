@@ -46,7 +46,6 @@ async function runFigmaDiffCommand(ctx) {
       if (!id || nums.length < 2) {
         console.error("Usage: lens-figma path.move <vector-id> <tx> <ty>");
         process.stderr.write("Run: lens-figma help (list all commands)\n");
-        process.stderr.write("Run: lens-figma help (list all commands)\n");
       process.exit(1);
       }
       return figmaPathTransform(id, { tx: parseFloat(nums[0]), ty: parseFloat(nums[1]) });
@@ -56,7 +55,6 @@ async function runFigmaDiffCommand(ctx) {
       const factor = cleanRest.find((a) => /^-?\d+(\.\d+)?$/.test(a) && !/^\d+:\d+$/.test(a));
       if (!id || !factor) {
         console.error("Usage: lens-figma path.scale <vector-id> <factor>");
-        process.stderr.write("Run: lens-figma help (list all commands)\n");
         process.stderr.write("Run: lens-figma help (list all commands)\n");
       process.exit(1);
       }
@@ -68,7 +66,6 @@ async function runFigmaDiffCommand(ctx) {
       const axis = cleanRest.find((a) => a === "x" || a === "y");
       if (!id || !axis) {
         console.error("Usage: lens-figma path.flip <vector-id> <x|y>");
-        process.stderr.write("Run: lens-figma help (list all commands)\n");
         process.stderr.write("Run: lens-figma help (list all commands)\n");
       process.exit(1);
       }
@@ -102,7 +99,6 @@ async function runFigmaDiffCommand(ctx) {
       if (!nodeId || !propsArg) {
         console.error("Usage: lens-figma diff.preview <node-id> --props='{\"opacity\":0.5}'");
         process.stderr.write("Run: lens-figma help (list all commands)\n");
-        process.stderr.write("Run: lens-figma help (list all commands)\n");
       process.exit(1);
       }
       const newProps = JSON.parse(propsArg.split("=").slice(1).join("="));
@@ -117,7 +113,6 @@ async function runFigmaDiffCommand(ctx) {
       const ids = cleanRest.filter((a) => /^\d+:\d+$/.test(a));
       if (ids.length < 2) {
         console.error("Usage: lens-figma diff.patch <from-id> <to-id>");
-        process.stderr.write("Run: lens-figma help (list all commands)\n");
         process.stderr.write("Run: lens-figma help (list all commands)\n");
       process.exit(1);
       }
@@ -151,7 +146,6 @@ async function runFigmaDiffCommand(ctx) {
       if (ids.length < 2) {
         console.error("Usage: lens-figma diff.pixels <id1> <id2> [--out=diff.png]");
         process.stderr.write("Run: lens-figma help (list all commands)\n");
-        process.stderr.write("Run: lens-figma help (list all commands)\n");
       process.exit(1);
       }
       const [id1, id2] = ids;
@@ -177,7 +171,6 @@ async function runFigmaDiffCommand(ctx) {
       const ids = cleanRest.filter((a) => /^\d+:\d+$/.test(a));
       if (ids.length < 2) {
         console.error("Usage: lens-figma diff.code <id1> <id2>");
-        process.stderr.write("Run: lens-figma help (list all commands)\n");
         process.stderr.write("Run: lens-figma help (list all commands)\n");
       process.exit(1);
       }

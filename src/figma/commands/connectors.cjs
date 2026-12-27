@@ -18,7 +18,6 @@ async function runFigmaConnectorCommand(ctx) {
       if (!startArg || !endArg) {
         console.error("Usage: lens-figma connector.create --start=<id>[:magnet] --end=<id>[:magnet]");
         process.stderr.write("Run: lens-figma help (list all commands)\n");
-        process.stderr.write("Run: lens-figma help (list all commands)\n");
       process.exit(1);
       }
       const [startId, startMagnet] = startArg.split(":");
@@ -39,7 +38,6 @@ async function runFigmaConnectorCommand(ctx) {
       if (!id) {
         console.error("Usage: lens-figma connector.get <connector-id>");
         process.stderr.write("Run: lens-figma help (list all commands)\n");
-        process.stderr.write("Run: lens-figma help (list all commands)\n");
       process.exit(1);
       }
       return cdpCommand("connector-get", { id });
@@ -48,7 +46,6 @@ async function runFigmaConnectorCommand(ctx) {
       const id = cleanRest.find((a) => /^\d+:\d+$/.test(a));
       if (!id) {
         console.error("Usage: lens-figma connector.set <connector-id> [--start=id:magnet] [--end=id:magnet] [--name=...]");
-        process.stderr.write("Run: lens-figma help (list all commands)\n");
         process.stderr.write("Run: lens-figma help (list all commands)\n");
       process.exit(1);
       }
