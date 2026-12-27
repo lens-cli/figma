@@ -27,7 +27,9 @@ async function runFigmaVariablesCommand(ctx) {
       const id = cleanRest[0];
       if (!id) {
         console.error("Usage: lens-figma variable.get <variable-id>");
-        process.exit(1);
+        process.stderr.write("Run: lens-figma help (list all commands)\n");
+        process.stderr.write("Run: lens-figma help (list all commands)\n");
+      process.exit(1);
       }
       return cdpCommand("get-variable", { id });
     }
@@ -42,7 +44,9 @@ async function runFigmaVariablesCommand(ctx) {
       const opts = parseCreateOpts(cleanRest);
       if (!name || !opts.collectionId || !opts.type) {
         console.error("Usage: lens-figma variable.create <name> --collectionId=id --type=COLOR|FLOAT|STRING|BOOLEAN [--value=...]");
-        process.exit(1);
+        process.stderr.write("Run: lens-figma help (list all commands)\n");
+        process.stderr.write("Run: lens-figma help (list all commands)\n");
+      process.exit(1);
       }
       return cdpCommand("create-variable", { name, collectionId: opts.collectionId, type: opts.type, value: opts.value });
     }
@@ -51,7 +55,9 @@ async function runFigmaVariablesCommand(ctx) {
       const opts = parseCreateOpts(cleanRest);
       if (!id || !opts.modeId || opts.value === undefined) {
         console.error("Usage: lens-figma variable.set <variable-id> --modeId=id --value=...");
-        process.exit(1);
+        process.stderr.write("Run: lens-figma help (list all commands)\n");
+        process.stderr.write("Run: lens-figma help (list all commands)\n");
+      process.exit(1);
       }
       return cdpCommand("set-variable-value", { id, modeId: opts.modeId, value: opts.value });
     }
@@ -59,7 +65,9 @@ async function runFigmaVariablesCommand(ctx) {
       const id = cleanRest[0];
       if (!id) {
         console.error("Usage: lens-figma variable.delete <variable-id>");
-        process.exit(1);
+        process.stderr.write("Run: lens-figma help (list all commands)\n");
+        process.stderr.write("Run: lens-figma help (list all commands)\n");
+      process.exit(1);
       }
       return cdpCommand("delete-variable", { id });
     }
@@ -68,7 +76,9 @@ async function runFigmaVariablesCommand(ctx) {
       const opts = parseCreateOpts(cleanRest);
       if (!nodeId || !opts.field || !opts.variableId) {
         console.error("Usage: lens-figma variable.bind <node-id> --field=fills --variableId=id [--paintIndex=0]");
-        process.exit(1);
+        process.stderr.write("Run: lens-figma help (list all commands)\n");
+        process.stderr.write("Run: lens-figma help (list all commands)\n");
+      process.exit(1);
       }
       if (opts.field === "fills" || opts.field === "fill") {
         return cdpCommand("bind-fill-variable", { nodeId, variableId: opts.variableId, paintIndex: opts.paintIndex ? parseInt(opts.paintIndex) : undefined });
@@ -84,7 +94,9 @@ async function runFigmaVariablesCommand(ctx) {
       const id = cleanRest[0];
       if (!id) {
         console.error("Usage: lens-figma collection.get <collection-id>");
-        process.exit(1);
+        process.stderr.write("Run: lens-figma help (list all commands)\n");
+        process.stderr.write("Run: lens-figma help (list all commands)\n");
+      process.exit(1);
       }
       return cdpCommand("get-variable-collection", { id });
     }
@@ -92,7 +104,9 @@ async function runFigmaVariablesCommand(ctx) {
       const name = cleanRest.filter((a) => !a.startsWith("--")).join(" ");
       if (!name) {
         console.error("Usage: lens-figma collection.create <name>");
-        process.exit(1);
+        process.stderr.write("Run: lens-figma help (list all commands)\n");
+        process.stderr.write("Run: lens-figma help (list all commands)\n");
+      process.exit(1);
       }
       return cdpCommand("create-variable-collection", { name });
     }
@@ -100,7 +114,9 @@ async function runFigmaVariablesCommand(ctx) {
       const id = cleanRest[0];
       if (!id) {
         console.error("Usage: lens-figma collection.delete <collection-id>");
-        process.exit(1);
+        process.stderr.write("Run: lens-figma help (list all commands)\n");
+        process.stderr.write("Run: lens-figma help (list all commands)\n");
+      process.exit(1);
       }
       return cdpCommand("delete-variable-collection", { id });
     }
