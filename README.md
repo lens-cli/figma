@@ -35,7 +35,7 @@ Lens Figma needs a live connection to a running Figma editor to use its Plugin A
 | Transport | Needs | Access |
 |---|---|---|
 | **CDP** | Figma Desktop launched with `--remote-debugging-port=9222` | Full Plugin API |
-| **Plugin** | Figma in a browser with the companion plugin loaded | Full Plugin API |
+| **Plugin** | Figma Desktop with the companion plugin loaded as a development plugin | Full Plugin API |
 
 Force one with `--cdp` or `--plugin`.
 
@@ -58,7 +58,7 @@ Start the bridge server:
 lens-figma plugin-server
 ```
 
-In Figma, choose **Plugins → Development → Import plugin from manifest** and select `src/figma-plugin/manifest.json` from this package (for a global install, find the package with `npm root -g` and use `<global-root>/@lens-cli/figma/src/figma-plugin/manifest.json`). The companion plugin is **not published to the Figma Community yet**. You load it locally from the manifest as a development plugin; publishing it to Figma so it can be installed directly in Figma is planned.
+In the Figma desktop app, choose **Plugins → Development → Import plugin from manifest** and select `src/figma-plugin/manifest.json` from this package (for a global install, find the package with `npm root -g` and use `<global-root>/@lens-cli/figma/src/figma-plugin/manifest.json`). The companion plugin is **not published to the Figma Community yet**. Figma only lets you load unpacked development plugins in the desktop app, so you import it from the manifest there. Publishing it to the Figma Community so it can be installed in the browser editor is planned.
 
 Run the plugin from the Figma **Plugins** menu, then check it:
 
@@ -147,8 +147,8 @@ Run several commands in one call with `lens-figma batch` (inline JSON or `--file
 
 ## Limits
 
-- **Figma has to be running.** CDP needs Figma Desktop started with `--remote-debugging-port=9222`; the plugin transport needs the companion plugin running in the open Figma file.
-- **Not on the Figma Community yet.** The companion plugin ships inside this package and is loaded from its manifest as a development plugin. Publishing it to Figma so it can be installed directly in Figma (including the browser editor) is planned.
+- **Figma Desktop has to be running.** CDP needs Figma Desktop started with `--remote-debugging-port=9222`; the plugin transport needs Figma Desktop with the companion plugin running in the open file.
+- **Not on the Figma Community yet.** The companion plugin ships inside this package and is loaded from its manifest as a development plugin in Figma Desktop. Publishing it to the Figma Community so it can be installed directly in the browser editor is planned.
 - **Edits are live.** Commands operate on the currently open file and selection. There is no undo wrapper beyond Figma's own history and the `diff.apply --dry-run` preview.
 - **Node IDs matter.** Use IDs like `1:23`; many commands fall back to the current selection when an ID is optional.
 - **Transport differences are explicit.** If a command is unavailable on the connected transport, it reports which transports it supports; pass `--cdp` or `--plugin`.
